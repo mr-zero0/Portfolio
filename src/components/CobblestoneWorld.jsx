@@ -95,7 +95,8 @@ export default function CobblestoneWorld({ active }) {
       return undefined;
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isSmall = window.innerWidth < 640 || window.matchMedia?.('(pointer: coarse)').matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, isSmall ? 1.2 : 1.75);
     renderer.setPixelRatio(dpr);
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;

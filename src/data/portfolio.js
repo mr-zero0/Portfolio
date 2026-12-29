@@ -10,7 +10,7 @@ export const RESUME_URL = './assets/Mohd_Aman_AI_FDE_Resume.pdf';
 export const PROFILE = {
   name: 'Mohd Aman',
   shortName: 'Aman',
-  wordmark: 'amanxai.pages.dev',
+  wordmark: 'Mohd Aman',
   title: 'Forward Deployed Engineer',
   company: 'HCLTech',
   location: 'Meerut, Uttar Pradesh, India',

@@ -44,6 +44,13 @@ function copyStaticAssetsPlugin() {
         next();
       });
     },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        // Keep manifest at ./manifest.json (not hashed into ./assets/) so its relative icon paths always resolve
+        return html.replace(/href="[^"]*manifest[^"]*\.json"/i, 'href="./manifest.json"');
+      },
+    },
     closeBundle() {
       const distDir = path.resolve(process.cwd(), 'dist');
       const distAssets = path.join(distDir, 'assets');
@@ -51,9 +58,23 @@ function copyStaticAssetsPlugin() {
         fs.mkdirSync(distAssets, { recursive: true });
         fs.cpSync(srcAssets, distAssets, { recursive: true });
       }
+      // Remove any hashed manifest copy Vite emitted into dist/assets/
+      if (fs.existsSync(distAssets)) {
+        for (const f of fs.readdirSync(distAssets)) {
+          if (/^manifest-.*\.json$/i.test(f)) {
+            fs.unlinkSync(path.join(distAssets, f));
+          }
+        }
+      }
       const mf = path.resolve(process.cwd(), 'manifest.json');
       if (fs.existsSync(mf)) {
         fs.copyFileSync(mf, path.join(distDir, 'manifest.json'));
+      }
+      const distHtmlPath = path.join(distDir, 'index.html');
+      if (fs.existsSync(distHtmlPath)) {
+        const html = fs.readFileSync(distHtmlPath, 'utf8');
+        const fixed = html.replace(/href="\.?\/?assets\/manifest-[^"]+\.json"/i, 'href="./manifest.json"');
+        if (fixed !== html) fs.writeFileSync(distHtmlPath, fixed, 'utf8');
       }
     },
   };

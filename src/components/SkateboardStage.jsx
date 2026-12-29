@@ -87,9 +87,9 @@ function createMapleBottomTexture() {
 
   // Warm raw birch/maple wood grain (matches photorealistic dark-studio tone)
   const grad = ctx.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, '#b5a284');
-  grad.addColorStop(0.5, '#c2b093');
-  grad.addColorStop(1, '#9f8b6d');
+  grad.addColorStop(0, '#a79170');
+  grad.addColorStop(0.5, '#b6a07f');
+  grad.addColorStop(1, '#8f7a5b');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
@@ -474,7 +474,8 @@ export default function SkateboardStage({ timelineRef, onTrick, onGrabState, rea
       return undefined;
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isSmall = window.innerWidth < 640 || window.matchMedia?.('(pointer: coarse)').matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, isSmall ? 1.25 : 2);
     renderer.setPixelRatio(dpr);
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -654,7 +655,11 @@ export default function SkateboardStage({ timelineRef, onTrick, onGrabState, rea
       const sy = window.scrollY;
       const dScroll = sy - lastScroll;
       lastScroll = sy;
-      smoothScroll += (sy - smoothScroll) * (1 - Math.exp(-dt * 12));
+      if (Math.abs(sy - smoothScroll) > 2200) {
+        smoothScroll = sy;
+      } else {
+        smoothScroll += (sy - smoothScroll) * (1 - Math.exp(-dt * 9.5));
+      }
 
       // Intro slide-in from left after wordmark finishes scaling
       const targetRide = readyRef.current ? 1 : 0;
@@ -707,15 +712,15 @@ export default function SkateboardStage({ timelineRef, onTrick, onGrabState, rea
         }
       }
 
-      // Baseline hero pose (lower-center, 3/4 view matching 00_hero.png)
-      let x = -0.15 + (1 - introRide) * -3.6;
-      let y = isMobile ? -1.42 : -1.5;
+      // Baseline hero pose (lower-center, 3/4 view — balanced beneath wordmark & face portal)
+      let x = (isMobile ? 0.0 : -0.15) + (1 - introRide) * -3.6;
+      let y = isMobile ? -1.48 : -1.52;
       let z = 0.0;
       let rotX = 0.04;
       let rotY = -0.44;
       let rotZ = 0.0;
-      let scale = baseScale * (isMobile ? 0.85 : 0.96);
-      let reflectOpacity = 0.17;
+      let scale = baseScale * (isMobile ? 0.72 : 0.94);
+      let reflectOpacity = isMobile ? 0.08 : 0.17;
       let shadowOpacity = 0.58;
 
       // WORK gallery pose: straight profile cruising beneath floating posters
@@ -805,9 +810,9 @@ export default function SkateboardStage({ timelineRef, onTrick, onGrabState, rea
       );
       const qFooter = qTilt.multiply(qUpright);
 
-      x = lerp(x, isMobile ? 1.1 : 2.95, pFooter);
-      y = lerp(y, isMobile ? -0.95 : -0.22, pFooter);
-      scale = lerp(scale, baseScale * (isMobile ? 0.72 : 1.08), pFooter);
+      x = lerp(x, isMobile ? 0.72 : 2.95, pFooter);
+      y = lerp(y, isMobile ? -1.42 : -0.22, pFooter);
+      scale = lerp(scale, baseScale * (isMobile ? 0.48 : 1.08), pFooter);
       shadowOpacity = lerp(shadowOpacity, 0.0, pFooter);
       reflectOpacity = lerp(reflectOpacity, 0.0, pFooter);
 

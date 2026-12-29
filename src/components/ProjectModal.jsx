@@ -1,8 +1,9 @@
 import React, { useEffect } from 'react';
+import { Glass } from 'open-glass-ui';
 import PosterArt from './PosterArt';
-import SpotlightCard from './reactbits/SpotlightCard';
 import DecryptedText from './reactbits/DecryptedText';
 import Magnet from './reactbits/Magnet';
+import { CheckCircle2, Code2, ExternalLink, GitHubIcon, Sparkles, X } from './Icons';
 
 export default function ProjectModal({ item, onClose }) {
   useEffect(() => {
@@ -19,28 +20,43 @@ export default function ProjectModal({ item, onClose }) {
   return (
     <div className="pmodal is-open" role="dialog" aria-modal="true" aria-label={item.title}>
       <div className="pmodal__backdrop" onClick={onClose} />
-      <SpotlightCard
+      <Glass
+        as="div"
+        tone="dark"
+        material="frosted"
+        look={{
+          blur: 1.5,
+          opacity: 0.78,
+          rim: 1.45,
+          highlight: 1.35,
+          lensing: 1.45,
+          shadow: 1.5,
+        }}
         className="pmodal__card"
-        spotlightColor="rgba(255, 186, 25, 0.14)"
-        borderGlow={0.5}
-        intensity={0.2}
-        theme="dark"
       >
         <div className="pmodal__bar">
-          <span className="mono-dim">
+          <span className="mono-dim pmodal__bar-meta">
+            <Code2 size={13} className="acc" />
             <span className="acc">({item.num})</span> {item.category} · {item.year}
           </span>
-          <button type="button" className="drawer__close" onClick={onClose}>
-            CLOSE ×
+          <button type="button" className="drawer__close glass-btn-dark" onClick={onClose}>
+            <X size={13} />
+            <span>CLOSE</span>
           </button>
         </div>
 
         <div className="pmodal__hero">
           <PosterArt item={item} compact />
-          <div className="pmodal__stat-badge">
+          <Glass
+            as="div"
+            tone="dark"
+            material="frosted"
+            look={{ blur: 1.1, opacity: 0.72, rim: 1.5, lensing: 1.3 }}
+            className="pmodal__stat-badge"
+          >
             <span className="pmodal__stat-val">{item.stat}</span>
             <span className="pmodal__stat-lbl">{item.statLabel}</span>
-          </div>
+          </Glass>
         </div>
 
         <div className="pmodal__body">
@@ -52,7 +68,10 @@ export default function ProjectModal({ item, onClose }) {
           {item.impact?.length > 0 && (
             <div className="pmodal__impacts">
               {item.impact.map((imp) => (
-                <span key={imp} className="pmodal__impact-pill">{imp}</span>
+                <span key={imp} className="pmodal__impact-pill">
+                  <Sparkles size={11} />
+                  {imp}
+                </span>
               ))}
             </div>
           )}
@@ -61,7 +80,10 @@ export default function ProjectModal({ item, onClose }) {
             <div className="mono-dim pmodal__subhead">KEY DETAILS</div>
             <ul className="pmodal__bullets">
               {item.bullets.map((b, i) => (
-                <li key={i}>{b}</li>
+                <li key={i}>
+                  <CheckCircle2 size={14} className="pmodal__li-ico" />
+                  <span>{b}</span>
+                </li>
               ))}
             </ul>
           </div>
@@ -75,7 +97,9 @@ export default function ProjectModal({ item, onClose }) {
             {item.github ? (
               <Magnet padding={24} magnetStrength={4}>
                 <a href={item.github} target="_blank" rel="noreferrer" className="btn-accent pmodal__cta">
-                  VIEW ON GITHUB ↗
+                  <GitHubIcon size={14} />
+                  <span>VIEW ON GITHUB</span>
+                  <ExternalLink size={12} />
                 </a>
               </Magnet>
             ) : (
@@ -83,7 +107,7 @@ export default function ProjectModal({ item, onClose }) {
             )}
           </div>
         </div>
-      </SpotlightCard>
+      </Glass>
     </div>
   );
 }

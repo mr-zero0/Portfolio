@@ -79,7 +79,7 @@ export default function PosterArt({ item, compact = false }) {
         );
       case 'chess':
         return (
-          <svg viewBox="0 0 800 500" className="poster-svg" aria-hidden="true">
+          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" className="poster-svg" aria-hidden="true">
             <defs>
               <linearGradient id={`g-${item.id}`} x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor={c0} />
@@ -118,7 +118,7 @@ export default function PosterArt({ item, compact = false }) {
         );
       case 'pipeline':
         return (
-          <svg viewBox="0 0 800 500" className="poster-svg" aria-hidden="true">
+          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" className="poster-svg" aria-hidden="true">
             <defs>
               <linearGradient id={`g-${item.id}`} x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor="#171412" />
@@ -151,7 +151,7 @@ export default function PosterArt({ item, compact = false }) {
         );
       case 'pulse':
         return (
-          <svg viewBox="0 0 800 500" className="poster-svg" aria-hidden="true">
+          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" className="poster-svg" aria-hidden="true">
             <defs>
               <linearGradient id={`g-${item.id}`} x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor={c0} />
@@ -183,7 +183,7 @@ export default function PosterArt({ item, compact = false }) {
         );
       case 'queen':
         return (
-          <svg viewBox="0 0 800 500" className="poster-svg" aria-hidden="true">
+          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" className="poster-svg" aria-hidden="true">
             <defs>
               <linearGradient id={`g-${item.id}`} x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor={c0} />
@@ -233,7 +233,7 @@ export default function PosterArt({ item, compact = false }) {
         );
       default:
         return (
-          <svg viewBox="0 0 800 500" className="poster-svg" aria-hidden="true">
+          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" className="poster-svg" aria-hidden="true">
             <defs>
               <linearGradient id={`g-${item.id}`} x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor={c0} />

@@ -1,18 +1,41 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Glass } from 'open-glass-ui';
 import { PROFILE } from '../data/portfolio';
 import { scrambleReveal } from '../utils/scramble';
 import DecryptedText from './reactbits/DecryptedText';
 import Magnet from './reactbits/Magnet';
+import {
+  Briefcase,
+  Check,
+  Copy,
+  Cpu,
+  FileText,
+  GitHubIcon,
+  GmailIcon,
+  LinkedInIcon,
+  MessageSquare,
+  Phone,
+  Plug,
+  Rocket,
+  Send,
+  X,
+} from './Icons';
 
-const TOPICS = ['Forward Deployed Role', 'Agentic AI / GenAI', 'Enterprise Integration', 'Legacy Migration', 'Just saying hi'];
+const TOPICS = [
+  { label: 'Forward Deployed Role', icon: Briefcase },
+  { label: 'Agentic AI / GenAI', icon: Cpu },
+  { label: 'Enterprise Integration', icon: Plug },
+  { label: 'Legacy Migration', icon: Rocket },
+  { label: 'Just saying hi', icon: MessageSquare },
+];
 
 export default function ContactDrawer({ open, onClose }) {
-  const [topic, setTopic] = useState(TOPICS[0]);
+  const [topic, setTopic] = useState(TOPICS[0].label);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [copied, setCopied] = useState(false);
-  const [status, setStatus] = useState('idle'); // idle | sent
+  const [status, setStatus] = useState('idle');
   const panelRef = useRef(null);
 
   useEffect(() => {
@@ -24,7 +47,7 @@ export default function ContactDrawer({ open, onClose }) {
     const cancels = [];
     if (panelRef.current) {
       panelRef.current.querySelectorAll('[data-scramble]').forEach((el, idx) => {
-        cancels.push(scrambleReveal(el, 220 + idx * 45));
+        cancels.push(scrambleReveal(el, 200 + idx * 45));
       });
     }
     return () => {
@@ -54,19 +77,31 @@ export default function ContactDrawer({ open, onClose }) {
   return (
     <div className={`drawer ${open ? 'is-open' : ''}`} aria-hidden={!open}>
       <div className="drawer__backdrop" onClick={onClose} />
-      <aside
-        ref={panelRef}
+      <Glass
+        as="aside"
+        tone="light"
+        material="frosted"
+        look={{
+          blur: 1.6,
+          opacity: 1.28,
+          rim: 1.45,
+          highlight: 1.4,
+          lensing: 1.35,
+          shadow: 1.35,
+        }}
+        style={{ '--ogui-glass-tint-light': '#f5f4ef' }}
         className="drawer__sheet"
         role="dialog"
         aria-modal="true"
         aria-label="Start a conversation"
       >
         <div className="drawer__sweep" aria-hidden="true" />
-        <div className="drawer__inner">
+        <div ref={panelRef} className="drawer__inner">
           <div className="drawer__top">
-            <span className="mono-dim" data-scramble>(07) START A CONVERSATION</span>
-            <button type="button" className="drawer__close" onClick={onClose}>
-              CLOSE ×
+            <span className="mono-ink" data-scramble>(07) START A CONVERSATION</span>
+            <button type="button" className="drawer__close glass-btn-light" onClick={onClose}>
+              <X size={13} />
+              <span>CLOSE</span>
             </button>
           </div>
 
@@ -75,8 +110,8 @@ export default function ContactDrawer({ open, onClose }) {
               <DecryptedText
                 text="Let’s talk."
                 animateOn="view"
-                speed={42}
-                maxIterations={8}
+                speed={24}
+                maxIterations={4}
                 characters="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*"
               />
             ) : (
@@ -84,7 +119,7 @@ export default function ContactDrawer({ open, onClose }) {
             )}
           </h2>
           <p className="drawer__note">
-            Tell me about your team, problem, or role. No backend here — submitting opens your mail app prefilled to {PROFILE.email}, or copy the address directly below.
+            Tell me about your team, problem, or role. Submitting opens your mail app prefilled to {PROFILE.email}, or copy the address directly below.
           </p>
 
           <form className="drawer__form" onSubmit={handleSubmit}>
@@ -93,14 +128,15 @@ export default function ContactDrawer({ open, onClose }) {
                 <span className="acc">01</span> TOPIC
               </label>
               <div className="drawer__chips">
-                {TOPICS.map((t) => (
+                {TOPICS.map(({ label: t, icon: Icon }) => (
                   <button
                     key={t}
                     type="button"
                     className={`drawer__chip ${topic === t ? 'is-selected' : ''}`}
                     onClick={() => setTopic(t)}
                   >
-                    {t}
+                    <Icon size={12} />
+                    <span>{t}</span>
                   </button>
                 ))}
               </div>
@@ -155,30 +191,40 @@ export default function ContactDrawer({ open, onClose }) {
 
             <Magnet padding={36} magnetStrength={4} wrapperClassName="drawer__submit-wrap">
               <button type="submit" className="btn-accent drawer__submit">
-                {status === 'sent' ? 'OPENING MAIL APP…' : 'SEND MESSAGE →'}
+                <Send size={13} />
+                <span>{status === 'sent' ? 'OPENING MAIL APP…' : 'SEND MESSAGE →'}</span>
               </button>
             </Magnet>
           </form>
 
           <div className="drawer__alt">
-            <div className="mono-dim" data-scramble>DIRECT CHANNELS</div>
+            <div className="mono-ink" data-scramble>DIRECT CHANNELS</div>
             <div className="drawer__alt-links">
-              <button type="button" className="drawer__alt-btn" onClick={copyEmail}>
-                {copied ? 'COPIED ✓' : PROFILE.email}
+              <button type="button" className="drawer__alt-pill" onClick={copyEmail}>
+                <GmailIcon size={13} color />
+                <span>{copied ? 'COPIED' : PROFILE.email}</span>
+                {copied ? <Check size={12} /> : <Copy size={11} />}
               </button>
-              <a href={`tel:${PROFILE.phone}`} className="drawer__alt-btn">
-                {PROFILE.phone} ↗
+              <a href={`tel:${PROFILE.phone}`} className="drawer__alt-pill">
+                <Phone size={12} />
+                <span>{PROFILE.phone}</span>
               </a>
-              <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="drawer__alt-btn">
-                LINKEDIN ↗
+              <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="drawer__alt-pill">
+                <LinkedInIcon size={12} />
+                <span>LinkedIn</span>
               </a>
-              <a href={PROFILE.resume} target="_blank" rel="noreferrer" className="drawer__alt-btn">
-                RÉSUMÉ PDF ↗
+              <a href={PROFILE.github} target="_blank" rel="noreferrer" className="drawer__alt-pill">
+                <GitHubIcon size={12} />
+                <span>GitHub</span>
+              </a>
+              <a href={PROFILE.resume} target="_blank" rel="noreferrer" className="drawer__alt-pill">
+                <FileText size={12} />
+                <span>Résumé PDF</span>
               </a>
             </div>
           </div>
         </div>
-      </aside>
+      </Glass>
     </div>
   );
 }
