@@ -82,7 +82,7 @@ function makeTrailImages() {
 }
 
 const ARTBOARD_FRAMES = [
-  { num: '01', label: 'Start',      target: 'hero',       accent: 'dark',  tag: '3D HEAD',   icon: User },
+  { num: '01', label: 'Start',      target: 'hero',       accent: 'dark',  tag: 'INTRO',     icon: User },
   { num: '02', label: 'Experience', target: 'experience', accent: 'wall',  tag: '3 ORGS',    icon: Briefcase },
   { num: '03', label: 'Projects',   target: 'work',       accent: 'quote', tag: '6 BUILDS',  icon: Code2 },
   { num: '04', label: 'Skills',     target: 'stack',      accent: 'paper', tag: 'AGENTIC',   icon: Layers },
@@ -1165,7 +1165,7 @@ export default function App() {
             >
               <span><MapPin size={11} /> {PROFILE.locationShort}</span>
               <span>SCROLL TO CRUISE · DRAG PROJECTS</span>
-              <span>SPIN 3D FACE · FLICK BOARD</span>
+              <span>CLICK OR FLICK BOARD</span>
               <span className="fbot__avail"><i className="footer-sq" /> AVAILABLE</span>
             </Glass>
           </div>
