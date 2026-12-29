@@ -63,9 +63,9 @@ const VERT = /* glsl */ `
 
     // Fine lidar stipple dot sizing scaled cleanly with resolution & perspective
     float distScale = 2.6 / max(-mv.z, 0.8);
-    float baseSize = mix(1.55, 2.35, aEdge) * (aPart > 2.5 ? 0.85 : 1.0);
-    float px = baseSize * (uResY / 540.0) * distScale;
-    gl_PointSize = clamp(px * (1.0 + aHeat * 1.15), 1.0 * uPixelRatio, 3.6 * uPixelRatio);
+    float baseSize = mix(1.32, 2.15, aEdge) * (aPart > 2.5 ? 0.85 : 1.0);
+    float px = baseSize * (uResY / 560.0) * distScale;
+    gl_PointSize = clamp(px * (1.0 + aHeat * 1.15), 1.0 * uPixelRatio, 3.2 * uPixelRatio);
   }
 `;
 
@@ -204,7 +204,7 @@ export default function HeroFacePortal({ revealed = true, onPulse }) {
 
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const isSmall = window.innerWidth < 810 || window.matchMedia?.('(pointer: coarse)').matches;
-    const maxPts = isSmall ? 17500 : 34000;
+    const maxPts = isSmall ? 22000 : 44000;
 
     let renderer;
     try {

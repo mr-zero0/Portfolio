@@ -3,4 +3,7 @@ dist/
 test-results/
 playwright-report/
 .aiforce*
+assets/*.mp4
+assets/*.mov
+assets/*.webm
 

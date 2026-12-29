@@ -56,7 +56,10 @@ function copyStaticAssetsPlugin() {
       const distAssets = path.join(distDir, 'assets');
       if (fs.existsSync(srcAssets)) {
         fs.mkdirSync(distAssets, { recursive: true });
-        fs.cpSync(srcAssets, distAssets, { recursive: true });
+        fs.cpSync(srcAssets, distAssets, {
+          recursive: true,
+          filter: (src) => !/\.(mp4|mov|webm|mkv|avi)$/i.test(src),
+        });
       }
       // Remove any hashed manifest copy Vite emitted into dist/assets/
       if (fs.existsSync(distAssets)) {
