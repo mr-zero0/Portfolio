@@ -544,49 +544,73 @@ export default function App() {
             />
           </div>
 
-          {/* 01 HERO — Summary + single social dock + 360° 3D point-cloud face bust */}
+          {/* 01 HERO — Editorial staggered opening + refined studio portrait */}
           <section ref={heroLayerRef} className={`layer layer--hero ${rideReady ? 'is-ready' : ''} ${heroShock ? 'is-shock' : ''}`}>
+            <div className="hero-stage-lines" aria-hidden="true">
+              <span /><span />
+            </div>
             <div className="hero-ambient-bloom" aria-hidden="true" />
             <div className="hero-top-row">
               <div className="hero-id-stack">
-                <span className="mono-dim"><Sparkles size={11} className="acc" /> (01) FORWARD DEPLOYED ENGINEER</span>
-                <Glass
-                  as="div"
-                  tone="dark"
-                  material="frosted"
-                  interactive
-                  look={{ blur: 1.15, opacity: 0.56, rim: 1.35, lensing: 1.3 }}
-                  className="hero-social-dock"
-                >
-                  <a href={PROFILE.github} target="_blank" rel="noreferrer" className="glass-social-chip" aria-label="GitHub">
-                    <GitHubIcon size={13} /><span>GitHub</span>
-                  </a>
-                  <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="glass-social-chip" aria-label="LinkedIn">
-                    <LinkedInIcon size={13} /><span>LinkedIn</span>
-                  </a>
-                  <a href={`mailto:${PROFILE.email}`} className="glass-social-chip" aria-label="Gmail">
-                    <GmailIcon size={13} color /><span>Gmail</span>
-                  </a>
-                  <a href={PROFILE.hackerearth} target="_blank" rel="noreferrer" className="glass-social-chip hide-sm" aria-label="HackerEarth">
-                    <HackerEarthIcon size={13} /><span>HackerEarth</span>
-                  </a>
-                  <a href={PROFILE.resume} target="_blank" rel="noreferrer" className="glass-social-chip glass-social-chip--acc" aria-label="Résumé PDF">
-                    <FileText size={13} /><span>Résumé</span>
-                  </a>
-                </Glass>
-                <p className="hero-sub">
+                <div className="hero-eyebrow hero-stagger hero-stagger--1">
+                  <span className="mono-dim"><i className="hero-live-dot" /> (01) {PROFILE.title.toUpperCase()}</span>
+                  <span className="hero-cred-pill">
+                    <CompanyLogo id="hcl" size={14} />
+                    <span>·</span>
+                    <CompanyLogo id="db" size={13} />
+                    <span>AI &amp; BANKING</span>
+                  </span>
+                </div>
+                <p className="hero-sub hero-stagger hero-stagger--2">
                   I build GenAI and agentic AI workflows for enterprise banking.{' '}<br />
-                  Scroll down and the board rides through my résumé :)
+                  Scroll down and the board rides through my résumé.
                 </p>
+                <div className="hero-stagger hero-stagger--3">
+                  <Glass
+                    as="div"
+                    tone="dark"
+                    material="frosted"
+                    interactive
+                    look={{ blur: 1.15, opacity: 0.56, rim: 1.35, lensing: 1.3 }}
+                    className="hero-social-dock"
+                  >
+                    <a href={PROFILE.github} target="_blank" rel="noreferrer" className="glass-social-chip" aria-label="GitHub">
+                      <GitHubIcon size={13} /><span>GitHub</span>
+                    </a>
+                    <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="glass-social-chip" aria-label="LinkedIn">
+                      <LinkedInIcon size={13} /><span>LinkedIn</span>
+                    </a>
+                    <a href={`mailto:${PROFILE.email}`} className="glass-social-chip" aria-label="Gmail">
+                      <GmailIcon size={13} color /><span>Gmail</span>
+                    </a>
+                    <a href={PROFILE.hackerearth} target="_blank" rel="noreferrer" className="glass-social-chip hide-sm" aria-label="HackerEarth">
+                      <HackerEarthIcon size={13} /><span>HackerEarth</span>
+                    </a>
+                    <a href={PROFILE.resume} target="_blank" rel="noreferrer" className="glass-social-chip glass-social-chip--acc" aria-label="Résumé PDF">
+                      <FileText size={13} /><span>Résumé</span>
+                    </a>
+                  </Glass>
+                </div>
               </div>
 
-              <div className="hero-face-slot">
+              <div className="hero-face-slot hero-stagger hero-stagger--2">
                 <HeroFacePortal revealed={rideReady} onPulse={handleFacePulse} />
               </div>
             </div>
-            <h1 className={`hero-wordmark ${rideReady ? 'is-lit' : ''}`} aria-label={PROFILE.wordmark}>
-              {PROFILE.wordmark}
-            </h1>
+            <div className="hero-wordmark-mask">
+              <h1 className={`hero-wordmark ${rideReady ? 'is-lit' : ''}`} aria-label={PROFILE.wordmark}>
+                {PROFILE.wordmark}
+              </h1>
+            </div>
+            <button
+              type="button"
+              className="hero-scroll-cue hero-stagger hero-stagger--4"
+              onClick={() => jumpTo('experience')}
+              aria-label="Scroll to explore experience"
+            >
+              <span className="hero-scroll-cue__line" aria-hidden="true" />
+              <span>SCROLL TO EXPLORE</span>
+            </button>
           </section>
 
           {/* 02 PUNCH QUOTE */}

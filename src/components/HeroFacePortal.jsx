@@ -2,8 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Glass } from 'open-glass-ui';
 import { AVATAR, AVATAR_FALLBACK, PROFILE } from '../data/portfolio';
 
-/* Clean, refined editorial portrait photo of Mohd Aman
-   inside a sleek liquid-glass squircle frame with subtle desktop tilt */
+/* Refined vertical 4:5 studio portrait integrated seamlessly into the dark stage */
 export default function HeroFacePortal({ revealed = true, onPulse }) {
   const wrapRef = useRef(null);
   const rigRef = useRef(null);
@@ -23,8 +22,8 @@ export default function HeroFacePortal({ revealed = true, onPulse }) {
       const cy = r.top + r.height * 0.5;
       const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / Math.max(260, window.innerWidth * 0.45)));
       const ny = Math.max(-1, Math.min(1, (e.clientY - cy) / Math.max(260, window.innerHeight * 0.45)));
-      ty = nx * 9;
-      tx = -ny * 7;
+      ty = nx * 7;
+      tx = -ny * 5;
     };
 
     const tick = () => {
@@ -32,7 +31,7 @@ export default function HeroFacePortal({ revealed = true, onPulse }) {
       rx += (tx - rx) * 0.08;
       ry += (ty - ry) * 0.08;
       if (rigRef.current) {
-        rigRef.current.style.transform = `perspective(800px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+        rigRef.current.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
       }
     };
 
@@ -65,7 +64,7 @@ export default function HeroFacePortal({ revealed = true, onPulse }) {
           tone="dark"
           material="frosted"
           interactive
-          look={{ blur: 1.2, opacity: 0.5, rim: 1.35, highlight: 1.2, lensing: 1.25, shadow: 1.2 }}
+          look={{ blur: 1.2, opacity: 0.55, rim: 1.4, highlight: 1.25, lensing: 1.3, shadow: 1.3 }}
           className="face-photo-frame"
         >
           <img
@@ -75,7 +74,11 @@ export default function HeroFacePortal({ revealed = true, onPulse }) {
             className="face-photo-img"
             draggable={false}
           />
-          <div className="face-photo-vignette" aria-hidden="true" />
+          <div className="face-photo-matte" aria-hidden="true" />
+          <div className="face-photo-cap" aria-hidden="true">
+            <span className="face-photo-cap__dot" />
+            <span>NOIDA, IN · 5+ YRS</span>
+          </div>
         </Glass>
       </div>
     </div>
