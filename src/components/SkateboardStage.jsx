@@ -1,0 +1,915 @@
+import React, { useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { clamp, lerp, smoothstep, segProgress, segRange } from '../utils/scrollTimeline';
+
+/* ---------------------------------------------------------------------
+   TRICK LIBRARY — matched to konrad.design physics parameters
+   --------------------------------------------------------------------- */
+export const TRICKS = [
+  { key: 'ollie',    name: 'Ollie',           H: 0.42, flip: 0,           shove: 0,           hard: 0,    dur: 0.68 },
+  { key: 'kickflip', name: 'Kickflip',        H: 0.48, flip: Math.PI * 2, shove: 0,           hard: 0,    dur: 0.74 },
+  { key: 'tre',      name: '360 flip',        H: 0.56, flip: Math.PI * 2, shove: Math.PI * 2, hard: 0,    dur: 0.86 },
+  { key: 'shove',    name: 'Shove-it',        H: 0.44, flip: 0,           shove: Math.PI,     hard: 0,    dur: 0.72 },
+  { key: 'varial',   name: 'Varial kickflip', H: 0.50, flip: Math.PI * 2, shove: Math.PI,     hard: 0,    dur: 0.78 },
+  { key: 'hard',     name: 'Hardflip',        H: 0.58, flip: Math.PI * 2, shove: -Math.PI,    hard: 0.95, dur: 0.82 },
+  { key: 'casper',   name: 'Casper flip',     H: 0.50, flip: Math.PI * 2, shove: Math.PI * 1.5, hard: 0.4, dur: 0.84 },
+  { key: 'double',   name: 'Double kickflip', H: 0.56, flip: Math.PI * 4, shove: 0,           hard: 0,    dur: 0.88 },
+  { key: 'manual',   name: 'Manual',          H: 0.08, flip: 0,           shove: 0,           hard: 0,    dur: 0.90, manual: -0.22 },
+  { key: 'nose',     name: 'Nose manual',     H: 0.08, flip: 0,           shove: 0,           hard: 0,    dur: 0.90, manual: 0.22 },
+];
+
+/* ---------------------------------------------------------------------
+   PROCEDURAL CANVAS TEXTURES (Grip tape, maple bottom, wood ply edge, shadow)
+   --------------------------------------------------------------------- */
+function createGripTextures() {
+  const size = 512;
+  const colCanvas = document.createElement('canvas');
+  colCanvas.width = size;
+  colCanvas.height = size;
+  const cCtx = colCanvas.getContext('2d');
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d');
+
+  cCtx.fillStyle = '#191816';
+  cCtx.fillRect(0, 0, size, size);
+  bCtx.fillStyle = '#808080';
+  bCtx.fillRect(0, 0, size, size);
+
+  let s = 42069;
+  const rand = () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+
+  for (let i = 0; i < 46000; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const v = 14 + Math.floor(rand() * 34);
+    const speck = rand() > 0.95 ? 82 + Math.floor(rand() * 44) : v;
+    cCtx.fillStyle = `rgb(${speck},${speck - 1},${speck - 2})`;
+    cCtx.fillRect(x, y, 1.4, 1.4);
+    const bv = Math.floor(rand() * 255);
+    bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+    bCtx.fillRect(x, y, 1.4, 1.4);
+  }
+
+  // Subtle foot-scuff dust around center bolts
+  const scuff = cCtx.createRadialGradient(size * 0.5, size * 0.5, 30, size * 0.5, size * 0.5, size * 0.42);
+  scuff.addColorStop(0, 'rgba(130, 122, 108, 0.14)');
+  scuff.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  cCtx.fillStyle = scuff;
+  cCtx.fillRect(0, 0, size, size);
+
+  const map = new THREE.CanvasTexture(colCanvas);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(3, 1);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(3, 1);
+
+  return { map, bumpMap };
+}
+
+function createMapleBottomTexture() {
+  const w = 1024;
+  const h = 384;
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext('2d');
+
+  // Warm raw birch/maple wood grain (matches photorealistic dark-studio tone)
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#b5a284');
+  grad.addColorStop(0.5, '#c2b093');
+  grad.addColorStop(1, '#9f8b6d');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Fine longitudinal grain lines
+  let s = 1337;
+  const rand = () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+  for (let i = 0; i < 240; i++) {
+    const y = rand() * h;
+    ctx.strokeStyle = `rgba(110, 88, 60, ${0.03 + rand() * 0.08})`;
+    ctx.lineWidth = 0.8 + rand() * 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    for (let x = 0; x <= w; x += 128) {
+      ctx.lineTo(x, y + Math.sin(x * 0.008 + i) * 3.5);
+    }
+    ctx.stroke();
+  }
+
+  // Subtle skate scuffs near nose/tail and center rails
+  for (let i = 0; i < 28; i++) {
+    const x = i < 14 ? rand() * 220 : w - rand() * 220;
+    const y = 30 + rand() * (h - 60);
+    ctx.fillStyle = `rgba(75, 62, 48, ${0.04 + rand() * 0.09})`;
+    ctx.fillRect(x, y, 18 + rand() * 48, 3 + rand() * 9);
+  }
+
+  // Minimal dark editorial wordmark printed subtly on the blank deck
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.fillStyle = 'rgba(12, 12, 11, 0.14)';
+  ctx.font = '500 22px "DM Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('AMANXAI · 7-PLY MAPLE', 0, 0);
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function createPlyEdgeTexture() {
+  const cv = document.createElement('canvas');
+  cv.width = 64;
+  cv.height = 64;
+  const ctx = cv.getContext('2d');
+  const plies = ['#d4c2a2', '#8f6b47', '#d8c7a8', '#5e4530', '#d4c2a2', '#8f6b47', '#d8c7a8'];
+  const ph = cv.height / plies.length;
+  plies.forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.fillRect(0, i * ph, cv.width, ph + 0.5);
+  });
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+function createShadowTexture() {
+  const cv = document.createElement('canvas');
+  cv.width = 256;
+  cv.height = 128;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createRadialGradient(128, 64, 10, 128, 64, 118);
+  g.addColorStop(0, 'rgba(0,0,0,0.88)');
+  g.addColorStop(0.48, 'rgba(0,0,0,0.45)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 128);
+  return new THREE.CanvasTexture(cv);
+}
+
+/* ---------------------------------------------------------------------
+   PROCEDURAL 7-PLY SKATEBOARD GEOMETRY BUILDER
+   --------------------------------------------------------------------- */
+function buildSkateboardModel() {
+  const root = new THREE.Group();
+  const wheels = [];
+
+  const grip = createGripTextures();
+  const mapleTex = createMapleBottomTexture();
+  const plyTex = createPlyEdgeTexture();
+
+  // Deck dimensions in world units (x = length, z = width, y = up)
+  const halfLen = 1.62;
+  const halfWid = 0.415;
+  const thickness = 0.046;
+  const segX = 76;
+  const segZ = 24;
+
+  // Outline width multiplier for silky-smooth rounded popsicle nose & tail
+  const outlineHalfZ = (u) => {
+    const absU = Math.abs(u);
+    const flatEnd = 0.66;
+    if (absU <= flatEnd) return halfWid;
+    const t = clamp((absU - flatEnd) / (1 - flatEnd), 0, 1);
+    return halfWid * Math.pow(Math.max(0, 1 - t * t), 0.42);
+  };
+
+  // Vertical camber: flat center, concave across Z, upward kick at nose/tail
+  const deckY = (u, v) => {
+    const absU = Math.abs(u);
+    const kickStart = 0.56;
+    let kick = 0;
+    if (absU > kickStart) {
+      const k = (absU - kickStart) / (1 - kickStart);
+      kick = 0.175 * Math.pow(k, 1.55);
+    }
+    const concave = 0.042 * (v * v) * (1 - 0.35 * Math.pow(absU, 4));
+    return kick + concave;
+  };
+
+  // Build top (grip), bottom (maple), and perimeter ply band using custom indexed BufferGeometries
+  const buildDeckFace = (yOffset, flipWinding) => {
+    const positions = [];
+    const uvs = [];
+    const indices = [];
+    for (let ix = 0; ix <= segX; ix++) {
+      const u = -1 + (2 * ix) / segX;
+      const x = u * halfLen;
+      const hz = outlineHalfZ(u);
+      for (let iz = 0; iz <= segZ; iz++) {
+        const v = -1 + (2 * iz) / segZ;
+        const z = v * hz;
+        const y = deckY(u, v) + yOffset;
+        positions.push(x, y, z);
+        uvs.push((u + 1) * 0.5, (v + 1) * 0.5);
+      }
+    }
+    const row = segZ + 1;
+    for (let ix = 0; ix < segX; ix++) {
+      for (let iz = 0; iz < segZ; iz++) {
+        const a = ix * row + iz;
+        const b = (ix + 1) * row + iz;
+        const c = (ix + 1) * row + iz + 1;
+        const d = ix * row + iz + 1;
+        if (!flipWinding) {
+          indices.push(a, d, b, b, d, c);
+        } else {
+          indices.push(a, b, d, b, c, d);
+        }
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    return geo;
+  };
+
+  const gripMat = new THREE.MeshStandardMaterial({
+    map: grip.map,
+    bumpMap: grip.bumpMap,
+    bumpScale: 0.012,
+    roughness: 0.92,
+    metalness: 0.06,
+  });
+
+  const mapleMat = new THREE.MeshStandardMaterial({
+    map: mapleTex,
+    roughness: 0.52,
+    metalness: 0.04,
+  });
+
+  const plyMat = new THREE.MeshStandardMaterial({
+    map: plyTex,
+    roughness: 0.62,
+    metalness: 0.02,
+  });
+
+  const topDeck = new THREE.Mesh(buildDeckFace(thickness * 0.5, false), gripMat);
+  const botDeck = new THREE.Mesh(buildDeckFace(-thickness * 0.5, true), mapleMat);
+  root.add(topDeck, botDeck);
+
+  // Side 7-ply rim around the entire deck perimeter
+  const rimPts = [];
+  for (let ix = 0; ix <= segX; ix++) {
+    const u = -1 + (2 * ix) / segX;
+    rimPts.push({ u, v: 1 });
+  }
+  for (let ix = segX - 1; ix >= 0; ix--) {
+    const u = -1 + (2 * ix) / segX;
+    rimPts.push({ u, v: -1 });
+  }
+  const rPos = [];
+  const rUv = [];
+  const rIdx = [];
+  for (let i = 0; i < rimPts.length; i++) {
+    const { u, v } = rimPts[i];
+    const x = u * halfLen;
+    const z = v * outlineHalfZ(u);
+    const y = deckY(u, v);
+    rPos.push(x, y + thickness * 0.5, z);
+    rPos.push(x, y - thickness * 0.5, z);
+    const tu = i / rimPts.length;
+    rUv.push(tu * 6, 0, tu * 6, 1);
+  }
+  for (let i = 0; i < rimPts.length; i++) {
+    const next = (i + 1) % rimPts.length;
+    const a = i * 2;
+    const b = i * 2 + 1;
+    const c = next * 2 + 1;
+    const d = next * 2;
+    rIdx.push(a, b, d, b, c, d);
+  }
+  const rimGeo = new THREE.BufferGeometry();
+  rimGeo.setAttribute('position', new THREE.Float32BufferAttribute(rPos, 3));
+  rimGeo.setAttribute('uv', new THREE.Float32BufferAttribute(rUv, 2));
+  rimGeo.setIndex(rIdx);
+  rimGeo.computeVertexNormals();
+  root.add(new THREE.Mesh(rimGeo, plyMat));
+
+  // Shared hardware materials
+  const aluMat = new THREE.MeshStandardMaterial({
+    color: 0xd0d0cc,
+    roughness: 0.28,
+    metalness: 0.92,
+  });
+  const boltMat = new THREE.MeshStandardMaterial({
+    color: 0x3b3a36,
+    roughness: 0.42,
+    metalness: 0.85,
+  });
+  const bushingMat = new THREE.MeshStandardMaterial({
+    color: 0xd96e26,
+    roughness: 0.45,
+    metalness: 0.05,
+  });
+  const wheelMat = new THREE.MeshStandardMaterial({
+    color: 0xc9c2b4,
+    roughness: 0.48,
+    metalness: 0.05,
+  });
+  const bearingMat = new THREE.MeshStandardMaterial({
+    color: 0x2a2926,
+    roughness: 0.3,
+    metalness: 0.9,
+  });
+  const coreMat = new THREE.MeshStandardMaterial({
+    color: 0x7c7970,
+    roughness: 0.4,
+    metalness: 0.75,
+  });
+
+  // Mounting bolts visible on the grip tape top
+  const boltGeo = new THREE.CylinderGeometry(0.014, 0.014, 0.008, 8);
+  const truckXs = [-0.88, 0.88];
+  truckXs.forEach((tx) => {
+    [-0.105, 0.105].forEach((bx) => {
+      [-0.088, 0.088].forEach((bz) => {
+        const bolt = new THREE.Mesh(boltGeo, boltMat);
+        const u = (tx + bx) / halfLen;
+        const v = bz / outlineHalfZ(u);
+        bolt.position.set(tx + bx, deckY(u, v) + thickness * 0.5 + 0.002, bz);
+        root.add(bolt);
+      });
+    });
+  });
+
+    // Rounded urethane wheel lathe profile (realistic proportions)
+  const wPts = [
+    new THREE.Vector2(0.032, -0.062),
+    new THREE.Vector2(0.086, -0.062),
+    new THREE.Vector2(0.106, -0.048),
+    new THREE.Vector2(0.111, -0.022),
+    new THREE.Vector2(0.111, 0.022),
+    new THREE.Vector2(0.106, 0.048),
+    new THREE.Vector2(0.086, 0.062),
+    new THREE.Vector2(0.032, 0.062),
+  ];
+  const wheelGeo = new THREE.LatheGeometry(wPts, 24);
+  wheelGeo.rotateX(Math.PI / 2);
+
+  // Build front & rear truck assemblies
+  truckXs.forEach((tx) => {
+    const dir = tx < 0 ? 1 : -1;
+    const truck = new THREE.Group();
+    const mountY = deckY(tx / halfLen, 0) - thickness * 0.5;
+    truck.position.set(tx, mountY, 0);
+
+    // Baseplate
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.026, 0.24), aluMat);
+    base.position.y = -0.013;
+    truck.add(base);
+
+    // Kingpin & orange urethane bushings
+    const kp = new THREE.Group();
+    kp.position.set(dir * 0.04, -0.09, 0);
+    kp.rotation.z = dir * 0.34;
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.19, 12), boltMat);
+    const bush1 = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.058, 0.046, 16), bushingMat);
+    bush1.position.y = 0.032;
+    const bush2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.054, 0.044, 16), bushingMat);
+    bush2.position.y = -0.036;
+    const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.028, 6), aluMat);
+    nut.position.y = -0.078;
+    kp.add(pin, bush1, bush2, nut);
+    truck.add(kp);
+
+    // Pivot post
+    const pivot = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.024, 0.14, 12), aluMat);
+    pivot.position.set(-dir * 0.075, -0.068, 0);
+    pivot.rotation.z = -dir * 0.55;
+    truck.add(pivot);
+
+    // Hanger + axle
+    const hanger = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.54, 14), aluMat);
+    hanger.rotation.x = Math.PI / 2;
+    hanger.position.set(0, -0.145, 0);
+    truck.add(hanger);
+
+    const hangerCenter = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.095, 0.16), aluMat);
+    hangerCenter.position.set(dir * 0.015, -0.125, 0);
+    truck.add(hangerCenter);
+
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.78, 12), coreMat);
+    axle.rotation.x = Math.PI / 2;
+    axle.position.set(0, -0.145, 0);
+    truck.add(axle);
+
+    // Wheels (left & right)
+    [-0.315, 0.315].forEach((wz) => {
+      const wGroup = new THREE.Group();
+      wGroup.position.set(0, -0.145, wz);
+      const wMesh = new THREE.Mesh(wheelGeo, wheelMat);
+      const bearing = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.115, 16), bearingMat);
+      bearing.rotation.x = Math.PI / 2;
+      const axNut = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.026, 6), aluMat);
+      axNut.rotation.x = Math.PI / 2;
+      axNut.position.z = wz > 0 ? 0.066 : -0.066;
+      // Subtle radial spoke mark so spin is unmistakably visible
+      const mark = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.085, 0.008), bushingMat);
+      mark.position.set(0, 0.058, wz > 0 ? 0.062 : -0.062);
+      wGroup.add(wMesh, bearing, axNut, mark);
+      truck.add(wGroup);
+      wheels.push(wGroup);
+    });
+
+    root.add(truck);
+  });
+
+  // Shift so lowest wheel edge rests right at y = 0 in local space
+  const box = new THREE.Box3().setFromObject(root);
+  root.position.y = -box.min.y;
+
+  const pivotGroup = new THREE.Group();
+  pivotGroup.add(root);
+
+  return { pivotGroup, wheels, textures: [grip.map, grip.bumpMap, mapleTex, plyTex] };
+}
+
+/* ---------------------------------------------------------------------
+   MAIN COMPONENT
+   --------------------------------------------------------------------- */
+export default function SkateboardStage({ timelineRef, onTrick, onGrabState, ready }) {
+  const canvasRef = useRef(null);
+  const onTrickRef = useRef(onTrick);
+  const onGrabRef = useRef(onGrabState);
+  const readyRef = useRef(ready);
+  onTrickRef.current = onTrick;
+  onGrabRef.current = onGrabState;
+  readyRef.current = ready;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      return undefined;
+    }
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+
+    // Studio PMREM environment (100% procedural, zero external HDR)
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTex;
+
+    const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(0, 1.85, 8.8);
+    camera.lookAt(0, 0.25, 0);
+
+    // Three-point editorial lighting (matches konrad.design dark warm key + crisp cool rim)
+    const hemi = new THREE.HemisphereLight(0xf6f2e8, 0x1b1a18, 0.72);
+    scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight(0xfff1d6, 2.4);
+    keyLight.position.set(4.5, 6.2, 5.2);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xd9e4f5, 1.25);
+    rimLight.position.set(-5.0, 3.8, -4.5);
+    scene.add(rimLight);
+
+    const accentFill = new THREE.PointLight(0xffba19, 0.65, 14);
+    accentFill.position.set(1.2, -0.5, 3.5);
+    scene.add(accentFill);
+
+    // Master board rig (moves across viewport phases)
+    const stageGroup = new THREE.Group();
+    scene.add(stageGroup);
+
+    const { pivotGroup: board, wheels, textures } = buildSkateboardModel();
+    stageGroup.add(board);
+
+    // Mirrored reflection board underneath (only visible in glossy dark floor stages!)
+    const { pivotGroup: reflectBoard, wheels: reflectWheels, textures: refTex } = buildSkateboardModel();
+    reflectBoard.traverse((obj) => {
+      if (obj.isMesh && obj.material) {
+        obj.material = obj.material.clone();
+        obj.material.transparent = true;
+        obj.material.opacity = 0.16;
+        obj.material.depthWrite = false;
+      }
+    });
+    const reflectRig = new THREE.Group();
+    reflectRig.scale.set(1, -1, 1);
+    reflectRig.position.y = -0.02;
+    reflectRig.add(reflectBoard);
+    stageGroup.add(reflectRig);
+
+    // Soft elliptical contact shadow
+    const shadowTex = createShadowTexture();
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: shadowTex,
+      transparent: true,
+      opacity: 0.58,
+      depthWrite: false,
+    });
+    const shadowMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 1.65), shadowMat);
+    shadowMesh.rotation.x = -Math.PI / 2;
+    shadowMesh.position.y = -0.01;
+    stageGroup.add(shadowMesh);
+
+    // State
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let lastScroll = window.scrollY;
+    let wheelAngle = 0;
+    let rideVel = 0;
+    let smoothScroll = window.scrollY;
+    let trickDist = 0;
+    let trickIdx = 0;
+    let activeTrick = null; // { spec, start, dir }
+    let pointerX = 0;
+    let pointerY = 0;
+    let dragging = false;
+    let dragStart = { x: 0, y: 0, t: 0 };
+    let dragOffset = { x: 0, y: 0 };
+    let reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let introRide = 0;
+    let lastTime = performance.now();
+
+    const triggerTrick = (preferredKey, clientX, clientY) => {
+      const spec = preferredKey
+        ? TRICKS.find((t) => t.key === preferredKey) || TRICKS[0]
+        : TRICKS[trickIdx++ % TRICKS.length];
+      activeTrick = {
+        spec,
+        start: performance.now(),
+        dir: Math.random() > 0.5 ? 1 : -1,
+      };
+      onTrickRef.current?.(spec.name, clientX ?? width * 0.5, clientY ?? height * 0.72);
+    };
+
+    // Public grab/trigger API for custom event calls
+    const onManualTrick = (e) => {
+      const d = e.detail || {};
+      triggerTrick(d.key, d.x, d.y);
+    };
+    window.addEventListener('board:trick', onManualTrick);
+
+    const onPointerMove = (e) => {
+      pointerX = (e.clientX / Math.max(1, width)) * 2 - 1;
+      pointerY = (e.clientY / Math.max(1, height)) * 2 - 1;
+      if (dragging) {
+        dragOffset.x = clamp((e.clientX - dragStart.x) / 140, -1, 1);
+        dragOffset.y = clamp((dragStart.y - e.clientY) / 140, -1, 1);
+      }
+    };
+
+    const onPointerDown = (e) => {
+      // Hit test rough board area so grabbing feels super natural without blocking links
+      const dx = (e.clientX / width) * 2 - 1;
+      const dy = 1 - (e.clientY / height) * 2;
+      const rigPos = new THREE.Vector3();
+      stageGroup.getWorldPosition(rigPos);
+      rigPos.project(camera);
+      const dist = Math.hypot(dx - rigPos.x, dy - rigPos.y);
+      if (dist < 0.34) {
+        dragging = true;
+        dragStart = { x: e.clientX, y: e.clientY, t: performance.now() };
+        onGrabRef.current?.(true);
+      }
+    };
+
+    const onPointerUp = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      onGrabRef.current?.(false);
+      const vx = e.clientX - dragStart.x;
+      const vy = dragStart.y - e.clientY;
+      const mag = Math.hypot(vx, vy);
+      if (mag < 28) {
+        triggerTrick(null, e.clientX, e.clientY);
+      } else if (Math.abs(vx) > Math.abs(vy) * 1.4) {
+        triggerTrick(vx > 0 ? 'tre' : 'shove', e.clientX, e.clientY);
+      } else if (vy > 40) {
+        triggerTrick(vx > 20 ? 'kickflip' : vx < -20 ? 'hard' : 'ollie', e.clientX, e.clientY);
+      } else {
+        triggerTrick('varial', e.clientX, e.clientY);
+      }
+      dragOffset.x = 0;
+      dragOffset.y = 0;
+    };
+
+    const onResize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      camera.aspect = width / Math.max(1, height);
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height, false);
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true });
+    window.addEventListener('resize', onResize);
+
+    // Expose safe debug hook
+    window.__boardTrigger = (key) => triggerTrick(key, width * 0.5, height * 0.72);
+
+    let rafId = 0;
+    const render = (now) => {
+      rafId = requestAnimationFrame(render);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const tl = timelineRef.current;
+      if (!tl) return;
+
+      const sy = window.scrollY;
+      const dScroll = sy - lastScroll;
+      lastScroll = sy;
+      smoothScroll += (sy - smoothScroll) * (1 - Math.exp(-dt * 12));
+
+      // Intro slide-in from left after wordmark finishes scaling
+      const targetRide = readyRef.current ? 1 : 0;
+      introRide += (targetRide - introRide) * (1 - Math.exp(-dt * 9.5));
+
+      // Wheel velocity & auto-tricks on normal scroll (skip huge instant jumps)
+      rideVel += (dScroll * 0.045 - rideVel) * (1 - Math.exp(-dt * 9));
+      wheelAngle -= rideVel * 1.15;
+      if (!reducedMotion && Math.abs(dScroll) > 2 && Math.abs(dScroll) < 320 && sy > 350 && sy < tl.map.artboard.start - 200) {
+        trickDist += Math.abs(dScroll);
+        if (trickDist > 820 && !activeTrick) {
+          trickDist = 0;
+          triggerTrick(null);
+        }
+      }
+
+      // Compute stage transforms per section using smooth blending
+      const m = tl.map;
+      const pWork     = smoothstep(m.work.start - 350, m.work.start + 250, smoothScroll);
+      const pPunch    = smoothstep(m.punch.start - 300, m.punch.start + 200, smoothScroll);
+      const pImpact   = smoothstep(m.impact.start - 300, m.impact.start + 220, smoothScroll);
+      const pImpactMid = segProgress(smoothScroll, m.impact);
+      const pStack    = smoothstep(m.stack.start - 260, m.stack.start + 260, smoothScroll);
+      const pStackMid = segProgress(smoothScroll, m.stack);
+      const pAbout    = smoothstep(m.about.start - 280, m.about.start + 260, smoothScroll);
+      const pFaq      = smoothstep(m.faq.start - 260, m.faq.start + 260, smoothScroll);
+      const pFaqMid   = segProgress(smoothScroll, m.faq);
+      const pArt      = smoothstep(m.artboard.start - 320, m.artboard.start + 260, smoothScroll);
+      const pWorld    = smoothstep(m.contact.start - 300, m.contact.start + 260, smoothScroll);
+      const pFooter   = smoothstep(m.footer.start - 420, m.footer.end - height - 20, smoothScroll);
+
+      const isMobile = width < 810;
+      const baseScale = isMobile ? 0.68 : clamp(width / 1440, 0.8, 1.12);
+
+      // Exact viewport-projected center of the Figma selection box (.ab-sel-box)
+      let artBoxX = isMobile ? 0 : 2.18;
+      let artBoxY = isMobile ? -0.9 : -0.62;
+      if (pArt > 0.05) {
+        const boxEl = document.querySelector('.ab-sel-box');
+        if (boxEl) {
+          const r = boxEl.getBoundingClientRect();
+          const ndcX = ((r.left + r.width * 0.5) / Math.max(1, width)) * 2 - 1;
+          const ndcY = 1 - ((r.top + r.height * 0.5) / Math.max(1, height)) * 2;
+          const vec = new THREE.Vector3(ndcX, ndcY, 0.5).unproject(camera);
+          const dir = vec.sub(camera.position).normalize();
+          const t = -camera.position.z / dir.z;
+          const hit = camera.position.clone().add(dir.multiplyScalar(t));
+          artBoxX = hit.x;
+          artBoxY = hit.y - 0.14;
+        }
+      }
+
+      // Baseline hero pose (lower-center, 3/4 view matching 00_hero.png)
+      let x = -0.15 + (1 - introRide) * -3.6;
+      let y = isMobile ? -1.42 : -1.5;
+      let z = 0.0;
+      let rotX = 0.04;
+      let rotY = -0.44;
+      let rotZ = 0.0;
+      let scale = baseScale * (isMobile ? 0.85 : 0.96);
+      let reflectOpacity = 0.17;
+      let shadowOpacity = 0.58;
+
+      // WORK gallery pose: straight profile cruising beneath floating posters
+      x = lerp(x, Math.sin(smoothScroll * 0.002) * 0.25, pWork);
+      y = lerp(y, -1.56, pWork);
+      rotY = lerp(rotY, -0.05, pWork);
+      rotX = lerp(rotX, 0.03, pWork);
+      scale = lerp(scale, baseScale * 0.96, pWork);
+
+      // PUNCH quote pose: dramatic 3/4 showcase below "40% faster workflows."
+      x = lerp(x, -0.1, pPunch);
+      y = lerp(y, -1.48, pPunch);
+      rotY = lerp(rotY, -0.46, pPunch);
+      scale = lerp(scale, baseScale * 0.98, pPunch);
+
+      // IMPACT wall pose: sits gracefully bottom-center clearing all engagement copy
+      x = lerp(x, lerp(-0.15, 0.35, pImpactMid), pImpact);
+      y = lerp(y, -1.68, pImpact);
+      rotX = lerp(rotX, 0.12, pImpact);
+      rotY = lerp(rotY, lerp(-0.55, -0.78, pImpactMid), pImpact);
+      rotZ = lerp(rotZ, lerp(-0.08, -0.16, pImpactMid), pImpact);
+      scale = lerp(scale, baseScale * 0.88, pImpact);
+      reflectOpacity = lerp(reflectOpacity, 0.08, pImpact);
+
+      // STACK paper wipe: rides high along the diagonal edge during wipe, then parks bottom-right
+      const wipePeak = Math.sin(smoothstep(0.0, 0.55, pStackMid) * Math.PI);
+      x = lerp(x, isMobile ? 0.5 : lerp(0.55, 2.25, smoothstep(0.25, 0.85, pStackMid)), pStack);
+      y = lerp(y, isMobile ? -2.05 : lerp(-1.58, 0.15, wipePeak * 0.82), pStack);
+      rotX = lerp(rotX, 0.1, pStack);
+      rotY = lerp(rotY, lerp(-0.42, -0.32, pStackMid), pStack);
+      rotZ = lerp(rotZ, lerp(0.18, -0.04, pStackMid), pStack);
+      scale = lerp(scale, baseScale * (isMobile ? 0.62 : 0.88), pStack);
+      reflectOpacity = lerp(reflectOpacity, 0.0, pStack);
+      shadowOpacity = lerp(shadowOpacity, 0.24, pStack);
+
+      // ABOUT ledge: sweeps cleanly above top-right ledge without covering FIG. 05 label
+      x = lerp(x, 2.55, pAbout);
+      y = lerp(y, 0.72, pAbout);
+      rotX = lerp(rotX, 0.08, pAbout);
+      rotY = lerp(rotY, -1.05, pAbout);
+      rotZ = lerp(rotZ, 0.58, pAbout);
+      scale = lerp(scale, baseScale * 0.96, pAbout);
+      shadowOpacity = lerp(shadowOpacity, 0.12, pAbout);
+
+      // FAQ flyover: cruises playfully across the lower band of the Q&A list
+      x = lerp(x, lerp(-1.4, 1.35, pFaqMid), pFaq);
+      y = lerp(y, -1.08 + Math.sin(pFaqMid * Math.PI) * 0.45, pFaq);
+      rotX = lerp(rotX, 0.12, pFaq);
+      rotY = lerp(rotY, -0.38 + pFaqMid * 0.65, pFaq);
+      rotZ = lerp(rotZ, lerp(0.12, -0.08, pFaqMid), pFaq);
+      scale = lerp(scale, baseScale * 0.9, pFaq);
+      shadowOpacity = lerp(shadowOpacity, 0.22, pFaq);
+
+      // ARTBOARD Figma bounding box: mathematically locked horizontal profile inside .ab-sel-box!
+      x = lerp(x, artBoxX, pArt);
+      y = lerp(y, artBoxY, pArt);
+      rotX = lerp(rotX, 0.08, pArt);
+      rotY = lerp(rotY, -0.03, pArt);
+      rotZ = lerp(rotZ, 0.0, pArt);
+      scale = lerp(scale, baseScale * (isMobile ? 0.68 : 0.98), pArt);
+      reflectOpacity = lerp(reflectOpacity, 0.0, pArt);
+      shadowOpacity = lerp(shadowOpacity, 0.0, pArt);
+
+      // CONTACT cobblestone road finale: rear-3/4 rolling straight down the golden street
+      x = lerp(x, 0.0, pWorld);
+      y = lerp(y, -1.36, pWorld);
+      rotX = lerp(rotX, 0.03, pWorld);
+      rotY = lerp(rotY, -0.62, pWorld);
+      rotZ = lerp(rotZ, 0.04, pWorld);
+      scale = lerp(scale, baseScale * 0.9, pWorld);
+      shadowOpacity = lerp(shadowOpacity, 0.5, pWorld);
+
+      // FOOTER leaning upright on right edge showing natural birch maple deck, trucks & wheels!
+      // Compute upright quaternion cleanly (length X -> world +Y, bottom -Y -> world +Z toward camera)
+      const qRide = new THREE.Quaternion().setFromEuler(
+        new THREE.Euler(rotX, rotY, rotZ, 'XYZ')
+      );
+      // Exact upright wall-lean basis: length(+X) -> UP(+Y), grip(+Y) -> BACK(-Z), bottom maple+trucks(-Y) -> CAMERA(+Z)
+      const basis = new THREE.Matrix4().makeBasis(
+        new THREE.Vector3(0, 1, 0),
+        new THREE.Vector3(0, 0, -1),
+        new THREE.Vector3(-1, 0, 0)
+      );
+      const qUpright = new THREE.Quaternion().setFromRotationMatrix(basis);
+      const qTilt = new THREE.Quaternion().setFromEuler(
+        new THREE.Euler(-0.18, -0.34, -0.09, 'YXZ')
+      );
+      const qFooter = qTilt.multiply(qUpright);
+
+      x = lerp(x, isMobile ? 1.1 : 2.95, pFooter);
+      y = lerp(y, isMobile ? -0.95 : -0.22, pFooter);
+      scale = lerp(scale, baseScale * (isMobile ? 0.72 : 1.08), pFooter);
+      shadowOpacity = lerp(shadowOpacity, 0.0, pFooter);
+      reflectOpacity = lerp(reflectOpacity, 0.0, pFooter);
+
+      // Subtle breathing + cursor tilt (disabled during footer lean)
+      const idleScale = 1 - pFooter * 0.92;
+      const idleBob = reducedMotion ? 0 : Math.sin(now * 0.0018) * 0.032 * idleScale;
+      const tiltX = reducedMotion ? 0 : pointerY * 0.065 * idleScale;
+      const tiltY = reducedMotion ? 0 : pointerX * 0.1 * idleScale;
+
+      // Active trick animation offsets
+      let trickY = 0;
+      let trickRotX = 0;
+      let trickRotY = 0;
+      let trickRotZ = 0;
+      if (activeTrick) {
+        const elapsed = (now - activeTrick.start) / 1000;
+        const u = elapsed / activeTrick.spec.dur;
+        if (u >= 1) {
+          activeTrick = null;
+        } else {
+          const sp = activeTrick.spec;
+          if (sp.manual) {
+            const mEnv = Math.sin(u * Math.PI);
+            trickRotZ = sp.manual * mEnv;
+            trickY = 0.06 * mEnv;
+          } else {
+            // Smooth parabolic pop + rotation catch
+            const arc = 4 * u * (1 - u);
+            const easeRot = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+            trickY = sp.H * arc * 1.65;
+            trickRotX = sp.flip * easeRot * activeTrick.dir;
+            trickRotY = sp.shove * easeRot * activeTrick.dir;
+            trickRotZ = Math.sin(u * Math.PI * 2) * (sp.hard ? 0.55 : 0.24) * (1 - u * 0.4);
+          }
+        }
+      }
+
+      // Apply transform
+      stageGroup.position.set(
+        x + dragOffset.x * 0.45,
+        y + idleBob + dragOffset.y * 0.35,
+        z
+      );
+      stageGroup.scale.setScalar(scale);
+
+      board.position.set(0, trickY, 0);
+      if (pFooter > 0.001) {
+        const qFinal = qRide.clone().slerp(qFooter, pFooter);
+        const qTrick = new THREE.Quaternion().setFromEuler(
+          new THREE.Euler(tiltX + trickRotX, tiltY + trickRotY, trickRotZ, 'XYZ')
+        );
+        board.quaternion.copy(qFinal).multiply(qTrick);
+      } else {
+        board.rotation.set(rotX + tiltX + trickRotX, rotY + tiltY + trickRotY, rotZ + trickRotZ);
+      }
+
+      // Sync reflection board (inverted mirror below floor)
+      reflectRig.visible = reflectOpacity > 0.01;
+      reflectBoard.position.set(0, trickY, 0);
+      reflectBoard.rotation.copy(board.rotation);
+      reflectRig.traverse((obj) => {
+        if (obj.isMesh && obj.material) {
+          obj.material.opacity = reflectOpacity * clamp(1 - trickY * 0.72, 0.2, 1);
+        }
+      });
+
+      // Dynamic shadow scale & opacity with pop height
+      shadowMesh.visible = shadowOpacity > 0.01;
+      shadowMesh.rotation.z = board.rotation.y;
+      const shS = 1 + trickY * 0.52;
+      shadowMesh.scale.set(shS, shS, 1);
+      shadowMat.opacity = shadowOpacity * clamp(1 - trickY * 0.58, 0.14, 1);
+
+      // Spin all 4 wheels + reflections
+      for (const w of wheels) w.rotation.z = wheelAngle;
+      for (const w of reflectWheels) w.rotation.z = wheelAngle;
+
+      // Subtle warm glow shift in cobblestone finale
+      accentFill.intensity = lerp(0.65, 2.2, pWorld);
+      keyLight.color.setHex(pWorld > 0.5 ? 0xffdfb0 : 0xfff1d6);
+
+      renderer.render(scene, camera);
+    };
+
+    rafId = requestAnimationFrame(render);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('board:trick', onManualTrick);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('resize', onResize);
+      delete window.__boardTrigger;
+      textures.forEach((t) => t.dispose());
+      refTex.forEach((t) => t.dispose());
+      shadowTex.dispose();
+      envTex.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+    };
+  }, [timelineRef]);
+
+  return <canvas ref={canvasRef} className="board-canvas" aria-hidden="true" />;
+}

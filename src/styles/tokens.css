@@ -1,0 +1,50 @@
+/* =====================================================================
+   DESIGN TOKENS — Exact palette, typography & motion curve from konrad.design
+   ===================================================================== */
+
+:root {
+  --color-ink: #0c0c0b;
+  --color-stage: #1b1a18;
+  --color-stage-deep: #121110;
+  --color-paper: #edece7;
+  --color-accent: #ffba19;
+  --color-dim: #92918b;
+  --color-dim-dark: #5e5d58;
+  --color-field: #f4f4f2;
+  --color-white: #ffffff;
+  --color-line: rgba(237, 236, 231, 0.14);
+  --color-line-strong: rgba(237, 236, 231, 0.28);
+  --color-line-ink: rgba(12, 12, 11, 0.14);
+
+  --font-display: 'Clash Grotesk', 'Inter', system-ui, sans-serif;
+  --font-text: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --grid-margin: 24px;
+  --grid-gap: 24px;
+  --bar-height: 76px;
+  --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-pop: cubic-bezier(0.25, 1.2, 0.4, 1);
+  --ease-exit: cubic-bezier(0.84, 0, 0.24, 1);
+  --dur-hover: 0.4s;
+
+  /* Total scroll choreography budget (desktop) */
+  --hero-px: 1000;
+  --gallery-px: 720;
+  --punch-px: 1100;
+  --wall-px: 2300;
+  --paper-px: 2000;
+  --about-px: 1500;
+  --faq-px: 1850;
+  --artboard-px: 1650;
+  --world-px: 1550;
+  --footer-px: 980;
+}
+
+@media (max-width: 809px) {
+  :root {
+    --grid-margin: 16px;
+    --grid-gap: 16px;
+    --bar-height: 60px;
+  }
+}
