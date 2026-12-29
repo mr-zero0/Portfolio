@@ -1,18 +1,20 @@
 /* =====================================================================
-   SCROLL TIMELINE — Exact choreography phases modeled on konrad.design
+   SCROLL TIMELINE — Résumé-matched choreography order
+   Hero → Punch → Experience → Projects (Work) → Skills (Stack) →
+   Education (About) → FAQ → Artboard → Contact → Footer
    ===================================================================== */
 
 export const SECTIONS = [
-  { id: 'hero',     len: 950  },
-  { id: 'work',     len: 4320 }, // 6 posters × 720px
-  { id: 'punch',    len: 1050 }, // "40% faster workflows."
-  { id: 'impact',   len: 2400 }, // Wall: avatar card + 5 engagements + 3 steps
-  { id: 'stack',    len: 2150 }, // Paper (#edece7) diagonal wipe + skills + trail
-  { id: 'about',    len: 1600 }, // Dark ledge photo + Hi, I'm Aman.
-  { id: 'faq',      len: 1850 }, // 6 Q&As with skateboard flyover
-  { id: 'artboard', len: 1600 }, // 8 frames strip + SKATEBOARD · 3D LAYER box
-  { id: 'contact',  len: 1550 }, // Golden-hour cobblestone world finale
-  { id: 'footer',   len: 950  }, // Upright leaning skateboard + email
+  { id: 'hero',       len: 980  },
+  { id: 'punch',      len: 980  }, // "40% faster workflows."
+  { id: 'experience', len: 2950 }, // Full Experience timeline w/ company logos
+  { id: 'work',       len: 4320 }, // 6 Projects × 720px (carousel)
+  { id: 'stack',      len: 2150 }, // Paper (#edece7) diagonal wipe + Core Skills logos
+  { id: 'about',      len: 1650 }, // Education (IIIT Una logo) + Certs (AWS) + Summary
+  { id: 'faq',        len: 1800 }, // 6 Q&As with skateboard flyover
+  { id: 'artboard',   len: 1550 }, // 8 frames strip + SKATEBOARD · 3D LAYER box
+  { id: 'contact',    len: 1500 }, // Golden-hour cobblestone world finale
+  { id: 'footer',     len: 950  }, // Upright leaning skateboard + email
 ];
 
 export function buildTimeline(scale = 1) {
@@ -41,12 +43,10 @@ export const smoothstep = (e0, e1, x) => {
 export const easeOutExpo = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 export const easeInOutQuart = (t) => (t < 0.5 ? 8 * t * t * t * t : 1 - 8 * Math.pow(1 - t, 4));
 
-/* Normalized local progress (0..1) inside a timeline segment, plus extended window */
 export function segProgress(scrollY, seg) {
   return clamp((scrollY - seg.start) / Math.max(1, seg.len), 0, 1);
 }
 
-/* Offset from center of viewport for smooth transition overlap */
 export function segRange(scrollY, start, end) {
   return clamp((scrollY - start) / Math.max(1, end - start), 0, 1);
 }
@@ -56,7 +56,6 @@ export function getTimelineScale(viewportWidth) {
   return 1;
 }
 
-/* Returns active section id for nav highlighting & artboard strip */
 export function getActiveSectionId(scrollY, tl) {
   const mid = scrollY + 260;
   for (let i = tl.list.length - 1; i >= 0; i--) {
@@ -65,21 +64,20 @@ export function getActiveSectionId(scrollY, tl) {
   return 'hero';
 }
 
-/* Scroll target helpers */
 export function getSectionScrollTarget(id, tl) {
   const s = tl.map[id];
   if (!s) return 0;
   switch (id) {
-    case 'hero':     return 0;
-    case 'work':     return s.start + 120;
-    case 'punch':    return s.start + s.len * 0.45;
-    case 'impact':   return s.start + s.len * 0.25;
-    case 'stack':    return s.start + s.len * 0.42;
-    case 'about':    return s.start + s.len * 0.42;
-    case 'faq':      return s.start + s.len * 0.12;
-    case 'artboard': return s.start + s.len * 0.42;
-    case 'contact':  return s.start + s.len * 0.45;
-    case 'footer':   return tl.totalScroll;
-    default:         return s.start;
+    case 'hero':       return 0;
+    case 'punch':      return s.start + s.len * 0.45;
+    case 'experience': return s.start + s.len * 0.22;
+    case 'work':       return s.start + 120;
+    case 'stack':      return s.start + s.len * 0.42;
+    case 'about':      return s.start + s.len * 0.42;
+    case 'faq':        return s.start + s.len * 0.12;
+    case 'artboard':   return s.start + s.len * 0.42;
+    case 'contact':    return s.start + s.len * 0.45;
+    case 'footer':     return tl.totalScroll;
+    default:           return s.start;
   }
 }

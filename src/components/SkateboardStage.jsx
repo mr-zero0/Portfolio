@@ -678,10 +678,10 @@ export default function SkateboardStage({ timelineRef, onTrick, onGrabState, rea
 
       // Compute stage transforms per section using smooth blending
       const m = tl.map;
-      const pWork     = smoothstep(m.work.start - 350, m.work.start + 250, smoothScroll);
       const pPunch    = smoothstep(m.punch.start - 300, m.punch.start + 200, smoothScroll);
-      const pImpact   = smoothstep(m.impact.start - 300, m.impact.start + 220, smoothScroll);
-      const pImpactMid = segProgress(smoothScroll, m.impact);
+      const pExp      = smoothstep(m.experience.start - 300, m.experience.start + 220, smoothScroll);
+      const pExpMid   = segProgress(smoothScroll, m.experience);
+      const pWork     = smoothstep(m.work.start - 350, m.work.start + 250, smoothScroll);
       const pStack    = smoothstep(m.stack.start - 260, m.stack.start + 260, smoothScroll);
       const pStackMid = segProgress(smoothScroll, m.stack);
       const pAbout    = smoothstep(m.about.start - 280, m.about.start + 260, smoothScroll);
@@ -723,38 +723,40 @@ export default function SkateboardStage({ timelineRef, onTrick, onGrabState, rea
       let reflectOpacity = isMobile ? 0.08 : 0.17;
       let shadowOpacity = 0.58;
 
-      // WORK gallery pose: straight profile cruising beneath floating posters
-      x = lerp(x, Math.sin(smoothScroll * 0.002) * 0.25, pWork);
-      y = lerp(y, -1.56, pWork);
-      rotY = lerp(rotY, -0.05, pWork);
-      rotX = lerp(rotX, 0.03, pWork);
-      scale = lerp(scale, baseScale * 0.96, pWork);
-
       // PUNCH quote pose: dramatic 3/4 showcase below "40% faster workflows."
       x = lerp(x, -0.1, pPunch);
       y = lerp(y, -1.48, pPunch);
       rotY = lerp(rotY, -0.46, pPunch);
       scale = lerp(scale, baseScale * 0.98, pPunch);
 
-      // IMPACT wall pose: sits gracefully bottom-center clearing all engagement copy
-      x = lerp(x, lerp(-0.15, 0.35, pImpactMid), pImpact);
-      y = lerp(y, -1.68, pImpact);
-      rotX = lerp(rotX, 0.12, pImpact);
-      rotY = lerp(rotY, lerp(-0.55, -0.78, pImpactMid), pImpact);
-      rotZ = lerp(rotZ, lerp(-0.08, -0.16, pImpactMid), pImpact);
-      scale = lerp(scale, baseScale * 0.88, pImpact);
-      reflectOpacity = lerp(reflectOpacity, 0.08, pImpact);
+      // EXPERIENCE pose: sits cleanly below the résumé dossier card
+      x = lerp(x, isMobile ? 0.0 : lerp(-0.1, 0.35, pExpMid), pExp);
+      y = lerp(y, isMobile ? -1.85 : -1.94, pExp);
+      rotX = lerp(rotX, 0.1, pExp);
+      rotY = lerp(rotY, lerp(-0.48, -0.68, pExpMid), pExp);
+      rotZ = lerp(rotZ, lerp(-0.04, -0.1, pExpMid), pExp);
+      scale = lerp(scale, baseScale * (isMobile ? 0.58 : 0.72), pExp);
+      reflectOpacity = lerp(reflectOpacity, 0.04, pExp);
 
-      // STACK paper wipe: rides high along the diagonal edge during wipe, then parks bottom-right
-      const wipePeak = Math.sin(smoothstep(0.0, 0.55, pStackMid) * Math.PI);
-      x = lerp(x, isMobile ? 0.5 : lerp(0.55, 2.25, smoothstep(0.25, 0.85, pStackMid)), pStack);
-      y = lerp(y, isMobile ? -2.05 : lerp(-1.58, 0.15, wipePeak * 0.82), pStack);
+      // WORK / PROJECTS gallery pose: straight profile cruising beneath floating posters
+      x = lerp(x, Math.sin(smoothScroll * 0.002) * 0.25, pWork);
+      y = lerp(y, isMobile ? -1.52 : -1.58, pWork);
+      rotY = lerp(rotY, -0.05, pWork);
+      rotX = lerp(rotX, 0.03, pWork);
+      rotZ = lerp(rotZ, 0.0, pWork);
+      scale = lerp(scale, baseScale * (isMobile ? 0.72 : 0.94), pWork);
+      reflectOpacity = lerp(reflectOpacity, isMobile ? 0.08 : 0.16, pWork);
+
+      // STACK paper wipe: rides the diagonal edge, then tucks cleanly below skill rows
+      const wipePeak = Math.sin(smoothstep(0.0, 0.45, pStackMid) * Math.PI);
+      x = lerp(x, isMobile ? 0.55 : lerp(0.55, 2.35, smoothstep(0.22, 0.65, pStackMid)), pStack);
+      y = lerp(y, isMobile ? -2.08 : lerp(-1.72, -0.05, wipePeak * 0.7), pStack);
       rotX = lerp(rotX, 0.1, pStack);
       rotY = lerp(rotY, lerp(-0.42, -0.32, pStackMid), pStack);
       rotZ = lerp(rotZ, lerp(0.18, -0.04, pStackMid), pStack);
-      scale = lerp(scale, baseScale * (isMobile ? 0.62 : 0.88), pStack);
+      scale = lerp(scale, baseScale * (isMobile ? 0.58 : 0.78), pStack);
       reflectOpacity = lerp(reflectOpacity, 0.0, pStack);
-      shadowOpacity = lerp(shadowOpacity, 0.24, pStack);
+      shadowOpacity = lerp(shadowOpacity, 0.22, pStack);
 
       // ABOUT ledge: sweeps cleanly above top-right ledge without covering FIG. 05 label
       x = lerp(x, 2.55, pAbout);

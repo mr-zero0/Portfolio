@@ -1,9 +1,10 @@
 import React, { useEffect } from 'react';
 import { Glass } from 'open-glass-ui';
 import PosterArt from './PosterArt';
+import { CompanyLogo, TechLogo } from './Logos';
 import DecryptedText from './reactbits/DecryptedText';
 import Magnet from './reactbits/Magnet';
-import { CheckCircle2, Code2, ExternalLink, GitHubIcon, Sparkles, X } from './Icons';
+import { CheckCircle2, Code2, ExternalLink, GitHubIcon, Globe, Sparkles, X } from './Icons';
 
 export default function ProjectModal({ item, onClose }) {
   useEffect(() => {
@@ -60,9 +61,12 @@ export default function ProjectModal({ item, onClose }) {
         </div>
 
         <div className="pmodal__body">
-          <h2 className="pmodal__title">
-            <DecryptedText text={item.title} animateOn="view" speed={36} maxIterations={7} />
-          </h2>
+          <div className="pmodal__title-row">
+            {item.companyLogo && <CompanyLogo id={item.companyLogo} size={32} />}
+            <h2 className="pmodal__title">
+              <DecryptedText text={item.title} animateOn="view" speed={36} maxIterations={7} />
+            </h2>
+          </div>
           <p className="pmodal__summary">{item.summary}</p>
 
           {item.impact?.length > 0 && (
@@ -91,20 +95,34 @@ export default function ProjectModal({ item, onClose }) {
           <div className="pmodal__footer">
             <div className="pmodal__tech">
               {item.tech.map((t) => (
-                <span key={t} className="pmodal__tag">{t}</span>
+                <span key={t} className="pmodal__tag">
+                  <TechLogo name={t} size={13} tone="dark" />
+                  <span>{t}</span>
+                </span>
               ))}
             </div>
-            {item.github ? (
-              <Magnet padding={24} magnetStrength={4}>
-                <a href={item.github} target="_blank" rel="noreferrer" className="btn-accent pmodal__cta">
-                  <GitHubIcon size={14} />
-                  <span>VIEW ON GITHUB</span>
-                  <ExternalLink size={12} />
-                </a>
-              </Magnet>
-            ) : (
-              <span className="mono-dim">ENTERPRISE ENGAGEMENT · {item.url}</span>
-            )}
+            <div className="pmodal__links">
+              {item.liveUrl && (
+                <Magnet padding={20} magnetStrength={4}>
+                  <a href={item.liveUrl} target="_blank" rel="noreferrer" className="btn-accent pmodal__cta">
+                    <Globe size={14} />
+                    <span>LIVE DEMO</span>
+                    <ExternalLink size={12} />
+                  </a>
+                </Magnet>
+              )}
+              {item.github ? (
+                <Magnet padding={20} magnetStrength={4}>
+                  <a href={item.github} target="_blank" rel="noreferrer" className={item.liveUrl ? 'glass-social-chip glass-social-chip--acc pmodal__cta-sec' : 'btn-accent pmodal__cta'}>
+                    <GitHubIcon size={14} />
+                    <span>VIEW ON GITHUB</span>
+                    <ExternalLink size={12} />
+                  </a>
+                </Magnet>
+              ) : (
+                !item.liveUrl && <span className="mono-dim">ENTERPRISE ENGAGEMENT · {item.url}</span>
+              )}
+            </div>
           </div>
         </div>
       </Glass>

@@ -5,18 +5,18 @@ import React from 'react';
    - Clickable jump targets for desktop & tablet
    - Automatically inverts to dark ink over the #edece7 paper wipe */
 const CHAPTERS = [
-  { id: 'hero',     num: '00', label: 'START' },
-  { id: 'work',     num: '01', label: 'WORK' },
-  { id: 'impact',   num: '02', label: 'IMPACT' },
-  { id: 'stack',    num: '03', label: 'STACK' },
-  { id: 'about',    num: '04', label: 'ABOUT' },
-  { id: 'faq',      num: '05', label: 'FAQ' },
-  { id: 'contact',  num: '06', label: 'CONTACT' },
+  { id: 'hero',       num: '00', label: 'START' },
+  { id: 'experience', num: '01', label: 'EXPERIENCE' },
+  { id: 'work',       num: '02', label: 'PROJECTS' },
+  { id: 'stack',      num: '03', label: 'SKILLS' },
+  { id: 'about',      num: '04', label: 'EDUCATION' },
+  { id: 'faq',        num: '05', label: 'FAQ' },
+  { id: 'contact',    num: '06', label: 'CONTACT' },
 ];
 
 export default function ChapterRail({ activeId, lightMode, visible, progressRef, onJump }) {
   const normalizedActive =
-    activeId === 'punch' ? 'impact' :
+    activeId === 'punch' ? 'experience' :
     activeId === 'artboard' ? 'faq' :
     activeId === 'footer' ? 'contact' : activeId;
 

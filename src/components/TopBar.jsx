@@ -2,26 +2,27 @@ import React, { useState } from 'react';
 import { Glass } from 'open-glass-ui';
 import { NAV_ITEMS, PROFILE } from '../data/portfolio';
 import { animateArrow, resetArrow, scrambleText } from '../utils/scramble';
+import { CompanyLogo } from './Logos';
 import {
   ArrowUp,
   Briefcase,
   Code2,
   FileText,
+  GraduationCap,
   HelpCircle,
   Layers,
   Mail,
   Menu,
   MessageSquare,
-  TrendingUp,
   User,
   X,
 } from './Icons';
 
 const NAV_ICONS = {
-  work: Briefcase,
-  impact: TrendingUp,
+  experience: Briefcase,
+  work: Code2,
   stack: Layers,
-  about: User,
+  about: GraduationCap,
   faq: HelpCircle,
   contact: Mail,
 };
@@ -155,7 +156,12 @@ export default function TopBar({ lightMode, isFooter, visible, activeId, onJump,
               </div>
 
               <div className="tb-col tb-col--mid2">
-                <div className="tb-meta tb-strong">HCLTECH · DEUTSCHE BANK</div>
+                <div className="tb-meta tb-strong tb-logos-row">
+                  <CompanyLogo id="hcl" size={16} />
+                  <span>·</span>
+                  <CompanyLogo id="db" size={15} />
+                  <span>HCLTECH · DEUTSCHE BANK</span>
+                </div>
                 <div className="tb-meta tb-dim">5+ YRS SOFTWARE &amp; AI ENG.</div>
               </div>
 

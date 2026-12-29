@@ -7,6 +7,7 @@ export {
   Award,
   Briefcase,
   Building2,
+  Calendar,
   Check,
   CheckCircle2,
   ChevronLeft,

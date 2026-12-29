@@ -1,6 +1,6 @@
 /* =====================================================================
-   PORTFOLIO DATA — Mohd Aman (verbatim from data/personalData.js)
-   Structured for the editorial scroll choreography.
+   PORTFOLIO DATA — Mohd Aman (100% verbatim from Mohd_Aman_AI_FDE_Resume.pdf)
+   Structured to match every résumé section cleanly with company/tech logos.
    ===================================================================== */
 
 export const AVATAR = './assets/avatar.png';
@@ -25,7 +25,119 @@ export const PROFILE = {
     'Forward Deployed Engineer with 5 years of software engineering experience, including 2+ years of direct client-facing work delivering GenAI and agentic AI solutions for enterprise banking workflows. Work directly with client stakeholders across multiple teams to understand business problems, clarify requirements, determine suitable AI approaches, demonstrate solutions, handle feedback, troubleshoot issues with engineering teams, and iteratively refine solutions through human-in-the-loop review. Hands-on experience designing and implementing Python tools and connectors for Jira, Confluence, GitHub, and Bitbucket within HCLTech AIForce, supported by a strong software engineering background in C#, .NET, and telecom systems.',
 };
 
-/* Case studies + personal builds for the 3D scroll poster gallery (6 slots) */
+/* Full Professional Experience matching Mohd_Aman_AI_FDE_Resume.pdf verbatim */
+export const EXPERIENCE = [
+  {
+    id: 'hcltech',
+    company: 'HCLTech',
+    logoId: 'hcl',
+    location: 'Noida, India',
+    title: 'Platform Engineer I | Forward Deployed Engineer',
+    dates: 'Jan 2022 – Present',
+    accent: '#4db2ff',
+    engagements: [
+      {
+        id: 'db-compliance',
+        client: 'Deutsche Bank',
+        logoId: 'db',
+        sub: 'Banking – Compliance',
+        dates: 'Jul 2024 – Present',
+        impact: [
+          '~70% generated-output accuracy',
+          '~40% operational-efficiency improvement',
+          '~20% reduction in SDLC cycle time',
+        ],
+        tech: ['Python', 'Agentic AI', 'RAG', 'Multi-Agent', 'Jira', 'Confluence', 'GitHub', 'Bitbucket'],
+        bullets: [
+          'Work directly with client stakeholders on a daily basis across approximately 6–7 cross-functional teams to understand business problems, clarify requirements, identify opportunities for AI adoption, and align solutions with client workflows.',
+          'Design and implement approximately 7–8 Python tools/connectors integrating AIForce with Jira, Confluence, GitHub, and Bitbucket to enable interaction with external enterprise systems.',
+          'Utilize RAG, agentic and multi-agent workflows, prompt engineering, tool calling, context orchestration, evaluation, and human-in-the-loop review.',
+          'Deliver and iterate AI-driven SDLC workflows spanning requirements, prototypes, epics, user stories, test cases, code generation, and change-impact analysis.',
+          'Contributed to measurable client outcomes of ~70% generated-output accuracy, ~40% operational-efficiency improvement, and ~20% reduction in SDLC cycle time.',
+        ],
+      },
+      {
+        id: 'db-migration',
+        client: 'Deutsche Bank',
+        logoId: 'db',
+        sub: 'AI-assisted Legacy Migration',
+        dates: 'Jul 2024 – Jun 2025',
+        impact: ['~40% reduction in manual effort'],
+        tech: ['C#', 'Java', 'React', 'GenAI'],
+        bullets: [
+          'Worked on migration of a C# MVC application to Java and React using AI-assisted workflows across reverse engineering and code generation.',
+          'Reverse engineered the existing codebase to generate requirements, prototypes, epics, stories, test cases, and migration code with human-in-the-loop validation.',
+          'Achieved approximately 40% reduction in manual effort for the evaluated end-to-end requirement workflow.',
+        ],
+      },
+      {
+        id: 'keysight',
+        client: 'Keysight Technologies',
+        logoId: 'keysight',
+        sub: 'Telecom – LTE & 5G',
+        dates: 'Sep 2022 – Jul 2024',
+        impact: ['LTE & 5G NR Protocol Simulator'],
+        tech: ['C#', '.NET', 'Python', 'Go'],
+        bullets: [
+          'Developed a C# Windows application for the Protocol Research and Development Tool (PRT), used to simulate LTE and 5G NR scripts.',
+          'Worked across GUI, driver, and interface layers, enhancing reliability through object-oriented design and optimization.',
+          'Built internal proof-of-concept projects using Python and Go alongside LTE and 5G NR protocol stack communication.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'tt-consultants',
+    company: 'TT Consultants',
+    logoId: 'tt',
+    location: 'India',
+    title: 'Patent Research Analyst',
+    dates: 'Aug 2020 – Dec 2020',
+    accent: '#a78bfa',
+    engagements: [
+      {
+        id: 'tt-ip',
+        client: 'TT Consultants',
+        logoId: 'tt',
+        sub: 'IP & Patentability Research',
+        dates: 'Aug 2020 – Dec 2020',
+        impact: ['Derwent IP Database'],
+        tech: ['Prompt Engineering'],
+        bullets: [
+          'Contributed to patentability research projects involving technical subject-matter analysis and prior-art search activities.',
+          'Developed structured search techniques across intellectual-property databases including Derwent.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'signify',
+    company: 'Signify Innovations',
+    logoId: 'signify',
+    location: 'India (Philips Lighting)',
+    title: 'Intern',
+    dates: 'May 2019 – Jul 2019',
+    accent: '#38d9f5',
+    engagements: [
+      {
+        id: 'signify-solar',
+        client: 'Signify Innovations',
+        logoId: 'signify',
+        sub: 'Philips AIO Hybrid Sun Stay · Solar R&D',
+        dates: 'May 2019 – Jul 2019',
+        impact: ['Embedded Power Control'],
+        tech: ['C#'],
+        bullets: [
+          'Programmed microcontrollers for efficient power regulation as part of the Philips AIO Hybrid Sun Stay solar R&D project.',
+          'Tested power supplies, ammeters, voltmeters, and battery simulators for embedded control and power management.',
+        ],
+      },
+    ],
+  },
+];
+
+/* Case studies + Selected Projects for the 3D carousel (6 slots)
+   liveUrl is set ONLY where a real live deployment exists (never fabricated). */
 export const WORK = [
   {
     id: 'db-aiforce',
@@ -34,6 +146,7 @@ export const WORK = [
     category: 'GENAI · COMPLIANCE',
     year: '2024–NOW',
     tags: 'AGENTIC AI · RAG · AIFORCE CONNECTORS',
+    companyLogo: 'db',
     accent: '#ffba19',
     palette: ['#131823', '#1e40af', '#ffba19'],
     glyph: '01',
@@ -41,6 +154,7 @@ export const WORK = [
     statLabel: 'OUTPUT ACCURACY',
     url: 'HCLTech AIForce · Compliance',
     github: null,
+    liveUrl: null,
     summary:
       'Daily client-facing engineering across 6–7 cross-functional banking teams delivering RAG, agentic and multi-agent SDLC workflows integrated with Jira, Confluence, GitHub, and Bitbucket.',
     impact: [
@@ -62,9 +176,10 @@ export const WORK = [
     id: 'archess',
     num: '02',
     title: 'ArChess',
-    category: 'GAME · PHYSICS',
+    category: 'SELECTED PROJECT · GAME',
     year: '2026',
-    tags: 'PYTHON · FLASK · SQLITE · COLLISION',
+    tags: 'PYTHON · FLASK · SQLITE · PHYSICS',
+    companyLogo: null,
     accent: '#3b82f6',
     palette: ['#0f172a', '#1d4ed8', '#60a5fa'],
     glyph: '♞',
@@ -72,6 +187,7 @@ export const WORK = [
     statLabel: 'PHYSICS ENGINE',
     url: 'github.com/mr-zero0/ArChess',
     github: 'https://github.com/mr-zero0/ArChess',
+    liveUrl: null,
     summary:
       'A physics-driven chess variant where pieces are aimed, launched, collide and take damage — with auth, match persistence and leaderboards.',
     impact: ['Active development', 'Request/correlation ID telemetry', 'Automated test coverage'],
@@ -91,6 +207,7 @@ export const WORK = [
     category: 'MIGRATION · AI',
     year: '2024–25',
     tags: 'C# MVC → JAVA & REACT · REVERSE ENG.',
+    companyLogo: 'db',
     accent: '#f59e0b',
     palette: ['#1c1411', '#9a3412', '#ffba19'],
     glyph: '03',
@@ -98,10 +215,11 @@ export const WORK = [
     statLabel: 'LESS MANUAL EFFORT',
     url: 'Deutsche Bank · Migration',
     github: null,
+    liveUrl: null,
     summary:
       'AI-assisted migration of a production C# MVC application into Java and React — combining codebase reverse engineering with human-validated generation.',
     impact: ['~40% reduction in manual effort', 'End-to-end requirement → code pipeline'],
-    tech: ['C# MVC', 'Java', 'React', 'GenAI', 'Reverse Eng.'],
+    tech: ['C#', 'Java', 'React', 'GenAI'],
     bullets: [
       'Worked on migration of a C# MVC application to Java and React using AI-assisted workflows, contributing to both reverse engineering and code-generation activities.',
       'Reverse engineered the existing codebase and used the resulting understanding to support generation of requirements and subsequent migration artifacts.',
@@ -114,9 +232,10 @@ export const WORK = [
     id: 'health-alert',
     num: '04',
     title: 'PulseGuard',
-    category: 'MONITORING · ALERT',
+    category: 'SELECTED PROJECT · ALERTING',
     year: '2025',
     tags: 'PYTHON · ANOMALY DETECTION · VITALS',
+    companyLogo: null,
     accent: '#f97316',
     palette: ['#1f0c14', '#9f1239', '#f97316'],
     glyph: '♥',
@@ -124,10 +243,11 @@ export const WORK = [
     statLabel: 'ESCALATION LOOP',
     url: 'github.com/mr-zero0/Health-Tracking-System',
     github: 'https://github.com/mr-zero0/Health-Tracking-System',
+    liveUrl: null,
     summary:
       'Health Monitoring Alert System: continuously monitors heart rate, blood pressure and SpO2 from CSV input, detects anomalies and escalates alerts to family and emergency services.',
     impact: ['Heart rate, BP & SpO2 anomaly rules', 'Automated multi-tier escalation'],
-    tech: ['Python', 'Anomaly Detection', 'Unit Testing'],
+    tech: ['Python', 'Anomaly Detection'],
     bullets: [
       'Developed a personal Python system that continuously monitors health parameters such as heart rate, blood pressure, and SpO2 from CSV-based data input.',
       'Implemented threshold-based anomaly detection and automated alert notifications to family members, hospitals, and police stations when critical conditions are detected.',
@@ -140,9 +260,10 @@ export const WORK = [
     id: 'hidden-queen',
     num: '05',
     title: 'Hidden Queen',
-    category: 'GAME · WEB APP',
+    category: 'SELECTED PROJECT · WEB APP',
     year: '2024',
-    tags: 'C# · ASP.NET · HIDDEN INFORMATION',
+    tags: 'C# · ASP.NET · BOOTSTRAP',
+    companyLogo: null,
     accent: '#a855f7',
     palette: ['#180b29', '#581c87', '#e879f9'],
     glyph: '♛',
@@ -150,10 +271,11 @@ export const WORK = [
     statLabel: 'ASP.NET BACKEND',
     url: 'github.com/mr-zero0/HiddenQueenChess',
     github: 'https://github.com/mr-zero0/HiddenQueenChess',
+    liveUrl: null,
     summary:
       'A web-based chess variant where one pawn is secretly a queen — adding a hidden-information layer to classic chess.',
     impact: ['Hidden-information game logic', 'Responsive web UI'],
-    tech: ['C#', 'ASP.NET', 'HTML/CSS', 'Bootstrap'],
+    tech: ['C#', 'ASP.NET', 'Bootstrap'],
     bullets: [
       'Designed and developed a personal web-based chess variant in which one pawn is secretly assigned as a hidden queen, introducing an additional strategic mechanic to conventional chess.',
       'Built the responsive frontend using HTML, CSS, and Bootstrap and implemented backend game logic and hidden-queen mechanics using ASP.NET and C#.',
@@ -164,9 +286,10 @@ export const WORK = [
     id: 'cdn',
     num: '06',
     title: 'EdgeCDN',
-    category: 'DISTRIBUTED SYS',
+    category: 'SELECTED PROJECT · SYSTEMS',
     year: '2025',
     tags: 'GO · ORIGIN–MID–EDGE · OBSERVABILITY',
+    companyLogo: null,
     accent: '#14b8a6',
     palette: ['#05211c', '#0f766e', '#2dd4bf'],
     glyph: '◈',
@@ -174,10 +297,11 @@ export const WORK = [
     statLabel: 'ORIGIN–MID–EDGE',
     url: 'github.com/mr-zero0/Content-Delivery-Network',
     github: 'https://github.com/mr-zero0/Content-Delivery-Network',
+    liveUrl: null,
     summary:
       'A lightweight CDN with an Origin – Mid – Edge topology, exploring caching, invalidation, expiry, eviction and observability.',
     impact: ['Hierarchical cache invalidation', 'TTFB & throughput telemetry'],
-    tech: ['Go', 'Distributed Systems', 'Caching', 'Metrics'],
+    tech: ['Go', 'Distributed Systems'],
     bullets: [
       'Built a lightweight CDN as a learning project with an Origin – Mid – Edge topology to understand hierarchical content delivery and caching behavior.',
       'Implemented client-server communication and explored cache retrieval, cache invalidation, content expiration, and cache eviction scenarios.',
@@ -187,60 +311,7 @@ export const WORK = [
   },
 ];
 
-/* Wall section: real engagements & impact stories (exact mirror of the 01/05..05/05 wall) */
-export const ENGAGEMENTS = [
-  {
-    num: '01 / 05',
-    quote: 'Delivered ~70% generated-output accuracy, ~40% operational-efficiency improvement, and ~20% shorter SDLC cycles across 6–7 banking teams.',
-    who: 'DEUTSCHE BANK',
-    role: 'BANKING – COMPLIANCE · JUL 2024 – PRESENT',
-  },
-  {
-    num: '02 / 05',
-    quote: 'Built 7–8 Python tools and connectors wiring HCLTech AIForce directly into Jira, Confluence, GitHub, and Bitbucket workflows.',
-    who: 'HCLTECH AIFORCE',
-    role: 'PLATFORM ENGINEER I · FORWARD DEPLOYED ENGINEER',
-  },
-  {
-    num: '03 / 05',
-    quote: 'Reverse-engineered a production C# MVC app into Java & React with AI-assisted workflows — cutting manual effort by ~40%.',
-    who: 'DEUTSCHE BANK',
-    role: 'LEGACY MIGRATION · JUL 2024 – JUN 2025',
-  },
-  {
-    num: '04 / 05',
-    quote: 'Engineered C# Windows software across GUI, driver, and interface layers for the PRT simulator handling LTE & 5G NR protocol stacks.',
-    who: 'KEYSIGHT TECHNOLOGIES',
-    role: 'TELECOM – LTE & 5G · SEP 2022 – JUL 2024',
-  },
-  {
-    num: '05 / 05',
-    quote: 'Prior-art patentability research on Derwent at TT Consultants (2020) and embedded microcontroller solar R&D at Signify Innovations (2019).',
-    who: 'FOUNDATIONS',
-    role: 'TT CONSULTANTS · SIGNIFY INNOVATIONS (PHILIPS)',
-  },
-];
-
-/* 3-step delivery strip at the bottom of the wall section */
-export const STEPS = [
-  {
-    num: '01',
-    title: 'DISCOVERY & PROBLEM FRAMING',
-    text: 'Work directly with stakeholders across teams to turn messy workflows into clear AI opportunities.',
-  },
-  {
-    num: '02',
-    title: 'AGENTIC AI & INTEGRATIONS',
-    text: 'RAG, multi-agent orchestration, tool calling, and Python connectors for Jira, Confluence, GitHub & Bitbucket.',
-  },
-  {
-    num: '03',
-    title: 'EVALUATION & ITERATION',
-    text: 'Live demos, LLM-as-a-Judge checks, human-in-the-loop review, and rapid refinement to production quality.',
-  },
-];
-
-/* Capabilities / skills table for the paper (#edece7) diagonal wipe section */
+/* Core Skills matching Mohd_Aman_AI_FDE_Resume.pdf verbatim */
 export const SKILLS = [
   {
     num: '01',
@@ -309,15 +380,16 @@ export const FAQ = [
   {
     num: '06',
     q: 'How do we start a conversation?',
-    a: 'Hit “Start a project” / “Let’s talk” in the header, email amanczn@gmail.com, or call +91-8755428254. I read and reply to every message myself.',
+    a: 'Hit “Let’s talk” in the header, email amanczn@gmail.com, or call +91-8755428254. I read and reply to every message myself.',
   },
 ];
 
+/* Primary navigation matching the Résumé order */
 export const NAV_ITEMS = [
-  { label: 'Work', target: 'work' },
-  { label: 'Impact', target: 'impact' },
-  { label: 'Stack', target: 'stack' },
-  { label: 'About', target: 'about' },
-  { label: 'FAQ', target: 'faq' },
-  { label: 'Contact', target: 'contact' },
+  { label: 'Experience', target: 'experience' },
+  { label: 'Projects',   target: 'work' },
+  { label: 'Skills',     target: 'stack' },
+  { label: 'Education',  target: 'about' },
+  { label: 'FAQ',        target: 'faq' },
+  { label: 'Contact',    target: 'contact' },
 ];

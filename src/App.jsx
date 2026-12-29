@@ -1,15 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Glass, GlassThemeProvider } from 'open-glass-ui';
 import {
-  AVATAR,
-  AVATAR_FALLBACK,
   EDUCATION,
-  ENGAGEMENTS,
   FAQ,
   FUN,
   PROFILE,
   SKILLS,
-  STEPS,
   WORK,
 } from './data/portfolio';
 import {
@@ -26,11 +22,13 @@ import IntroLoader from './components/IntroLoader';
 import TopBar from './components/TopBar';
 import ChapterRail from './components/ChapterRail';
 import HeroFacePortal from './components/HeroFacePortal';
+import ExperienceSection, { FLAT_EXPERIENCE } from './components/ExperienceSection';
 import SkateboardStage from './components/SkateboardStage';
 import CobblestoneWorld from './components/CobblestoneWorld';
 import PosterArt from './components/PosterArt';
 import ContactDrawer from './components/ContactDrawer';
 import ProjectModal from './components/ProjectModal';
+import { CompanyLogo, TechLogo } from './components/Logos';
 import Noise from './components/reactbits/Noise';
 import ImageTrail from './components/reactbits/ImageTrail';
 import ClickSpark from './components/reactbits/ClickSpark';
@@ -44,16 +42,14 @@ import {
   Briefcase,
   Building2,
   Check,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Code2,
-  Compass,
-  Cpu,
   Database,
   ExternalLink,
   FileText,
   GitHubIcon,
+  Globe,
   GmailIcon,
   GraduationCap,
   HackerEarthIcon,
@@ -67,7 +63,6 @@ import {
   Phone,
   Plug,
   Sparkles,
-  TrendingUp,
   User,
 } from './components/Icons';
 
@@ -87,18 +82,17 @@ function makeTrailImages() {
 }
 
 const ARTBOARD_FRAMES = [
-  { num: '01', label: 'Work',    target: 'work',    accent: 'dark',  tag: '6 PROJECTS', icon: Briefcase },
-  { num: '02', label: 'Impact',  target: 'punch',   accent: 'quote', tag: '~40% FAST',  icon: TrendingUp },
-  { num: '03', label: 'Wall',    target: 'impact',  accent: 'wall',  tag: '5 STORIES',  icon: Building2 },
-  { num: '04', label: 'Stack',   target: 'stack',   accent: 'paper', tag: 'AGENTIC AI', icon: Layers },
-  { num: '05', label: 'About',   target: 'about',   accent: 'dark',  tag: 'IIIT UNA',   icon: User },
-  { num: '06', label: 'FAQ',     target: 'faq',     accent: 'faq',   tag: '06 ITEMS',   icon: HelpCircle },
-  { num: '07', label: 'Contact', target: 'contact', accent: 'world', tag: 'FINALE',     icon: Mail },
-  { num: '+',  label: 'Talk',    target: 'drawer',  accent: 'plus',  tag: '',           icon: MessageSquare },
+  { num: '01', label: 'Start',      target: 'hero',       accent: 'dark',  tag: '3D HEAD',   icon: User },
+  { num: '02', label: 'Experience', target: 'experience', accent: 'wall',  tag: '3 ORGS',    icon: Briefcase },
+  { num: '03', label: 'Projects',   target: 'work',       accent: 'quote', tag: '6 BUILDS',  icon: Code2 },
+  { num: '04', label: 'Skills',     target: 'stack',      accent: 'paper', tag: 'AGENTIC',   icon: Layers },
+  { num: '05', label: 'Education',  target: 'about',      accent: 'dark',  tag: 'IIIT UNA',  icon: GraduationCap },
+  { num: '06', label: 'FAQ',        target: 'faq',        accent: 'faq',   tag: '06 ITEMS',  icon: HelpCircle },
+  { num: '07', label: 'Contact',    target: 'contact',    accent: 'world', tag: 'FINALE',    icon: Mail },
+  { num: '+',  label: 'Talk',       target: 'drawer',     accent: 'plus',  tag: '',          icon: MessageSquare },
 ];
 
 const SKILL_ICONS = [Sparkles, Code2, Plug, Database, Award];
-const STEP_ICONS = [Compass, Cpu, CheckCircle2];
 
 export default function App() {
   const [introDone, setIntroDone] = useState(false);
@@ -107,6 +101,7 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedWork, setSelectedWork] = useState(null);
   const [activeId, setActiveId] = useState('hero');
+  const [activeExpIdx, setActiveExpIdx] = useState(0);
   const [activeWorkIdx, setActiveWorkIdx] = useState(0);
   const [lightMode, setLightMode] = useState(false);
   const [isFooter, setIsFooter] = useState(false);
@@ -124,19 +119,14 @@ export default function App() {
 
   // Layer refs for zero-React-overhead 60fps damped rAF loop
   const heroLayerRef = useRef(null);
-  const heroWordRef = useRef(null);
-  const heroSubRef = useRef(null);
-  const heroDockRef = useRef(null);
   const scrollProgressRef = useRef(null);
   const footHudRef = useRef(null);
+  const punchLayerRef = useRef(null);
+  const expLayerRef = useRef(null);
   const workLayerRef = useRef(null);
   const workBgRefs = useRef([]);
   const workMetaRef = useRef(null);
   const posterRefs = useRef([]);
-  const punchLayerRef = useRef(null);
-  const impactLayerRef = useRef(null);
-  const impactListRef = useRef(null);
-  const impactStepsRef = useRef(null);
   const stackLayerRef = useRef(null);
   const aboutLayerRef = useRef(null);
   const aboutPhotoRef = useRef(null);
@@ -184,12 +174,24 @@ export default function App() {
     setIntroDone(true);
   }, []);
 
+  const handleFacePulse = useCallback(() => {
+    window.__boardTrigger?.('ollie');
+  }, []);
+
   const jumpTo = useCallback((target) => {
     if (target === 'drawer') {
       setDrawerOpen(true);
       return;
     }
     const y = getSectionScrollTarget(target, timelineRef.current);
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  }, []);
+
+  const jumpToExpIndex = useCallback((idx) => {
+    const clamped = clamp(idx, 0, FLAT_EXPERIENCE.length - 1);
+    setActiveExpIdx(clamped);
+    const seg = timelineRef.current.map.experience;
+    const y = seg.start + ((clamped + 0.35) / FLAT_EXPERIENCE.length) * (seg.len - 160);
     window.scrollTo({ top: y, behavior: 'smooth' });
   }, []);
 
@@ -252,6 +254,7 @@ export default function App() {
     let smoothSy = window.scrollY;
     let lastTime = performance.now();
     let lastActive = 'hero';
+    let lastExpIdx = 0;
     let lastWorkIdx = 0;
     let lastLight = false;
     let lastFooter = false;
@@ -266,7 +269,6 @@ export default function App() {
       const m = tl.map;
       const rawSy = window.scrollY;
 
-      // Exponentially damped scroll inertia for buttery carousel & transitions
       const snap = Math.abs(rawSy - smoothSy) > 2200;
       smoothSy = snap ? rawSy : smoothSy + (rawSy - smoothSy) * (1 - Math.exp(-dt * 9.5));
       const sy = smoothSy;
@@ -280,7 +282,6 @@ export default function App() {
         setActiveId(curActive);
       }
 
-      // Slim left-edge scroll progress hairline (inspired by geoffreyheckmann.com)
       if (scrollProgressRef.current) {
         const maxS = Math.max(1, tl.totalScroll - h);
         const pct = clamp(sy / maxS, 0, 1);
@@ -288,14 +289,43 @@ export default function App() {
       }
 
       // 01 HERO
-      const pHeroOut = smoothstep(m.hero.start + 120, m.hero.end - 40, sy);
+      const pHeroOut = smoothstep(m.hero.start + 140, m.hero.end - 40, sy);
       if (heroLayerRef.current) {
         heroLayerRef.current.style.opacity = String(1 - pHeroOut);
         heroLayerRef.current.style.transform = `translate3d(0, ${(-pHeroOut * 84).toFixed(1)}px, 0)`;
         heroLayerRef.current.style.pointerEvents = pHeroOut > 0.85 ? 'none' : 'auto';
       }
 
-      // 02 WORK — Silky curved 3D perspective carousel + dual cross-fading titles
+      // 02 PUNCH
+      const pIn = smoothstep(m.punch.start - 240, m.punch.start + 180, sy);
+      const pOut = smoothstep(m.punch.end - 220, m.punch.end + 180, sy);
+      const pVis = pIn * (1 - pOut);
+      if (punchLayerRef.current) {
+        punchLayerRef.current.style.opacity = String(pVis);
+        punchLayerRef.current.style.visibility = pVis > 0.004 ? 'visible' : 'hidden';
+        const lift = (1 - pIn) * 42 - pOut * 42;
+        punchLayerRef.current.style.transform = `translate3d(0, ${lift.toFixed(1)}px, 0) scale(${(0.95 + pIn * 0.05).toFixed(3)})`;
+      }
+
+      // 03 EXPERIENCE — Scroll-synced résumé dossier with real company logos
+      const eIn = smoothstep(m.experience.start - 240, m.experience.start + 200, sy);
+      const eOut = smoothstep(m.experience.end - 200, m.experience.end + 180, sy);
+      const eVis = eIn * (1 - eOut);
+      const eProg = segProgress(sy, m.experience);
+      if (expLayerRef.current) {
+        expLayerRef.current.style.opacity = String(eVis);
+        expLayerRef.current.style.visibility = eVis > 0.004 ? 'visible' : 'hidden';
+        expLayerRef.current.style.pointerEvents = eVis > 0.4 ? 'auto' : 'none';
+      }
+      if (eVis > 0.25) {
+        const nextExp = clamp(Math.floor(eProg * FLAT_EXPERIENCE.length), 0, FLAT_EXPERIENCE.length - 1);
+        if (nextExp !== lastExpIdx) {
+          lastExpIdx = nextExp;
+          setActiveExpIdx(nextExp);
+        }
+      }
+
+      // 04 PROJECTS (WORK) — Zero overlapping title ABOVE cards + silky 3D arc
       const wIn = smoothstep(m.work.start - 280, m.work.start + 180, sy);
       const wOut = smoothstep(m.work.end - 220, m.work.end + 180, sy);
       const wVis = wIn * (1 - wOut);
@@ -312,14 +342,13 @@ export default function App() {
         setActiveWorkIdx(nearestIdx);
       }
 
-      const posterSpacing = Math.min(880, Math.max(w * 0.66, 360));
+      const posterSpacing = Math.min(860, Math.max(w * 0.68, 360));
       posterRefs.current.forEach((el, idx) => {
         if (!el) return;
         const rel = idx - continuousIdx;
         const absRel = Math.abs(rel);
-        // Gentle curved gallery arc (subtle Y dip & Z depth recess)
         const tx = rel * posterSpacing;
-        const ty = absRel * absRel * 18;
+        const ty = absRel * absRel * 16;
         const tz = -absRel * 210;
         const ry = clamp(-rel * 19, -28, 28);
         const sc = clamp(1 - absRel * 0.16, 0.72, 1);
@@ -329,15 +358,15 @@ export default function App() {
         el.style.zIndex = String(20 - Math.round(absRel * 6));
       });
 
-      // Smooth cosine cross-fade + horizontal slide on background titles (zero pop!)
+      // Clean non-overlapping header title cross-fade ABOVE poster cards
       workBgRefs.current.forEach((el, idx) => {
         if (!el) return;
         const rel = idx - continuousIdx;
         const absRel = Math.abs(rel);
-        const op = absRel >= 1 ? 0 : Math.cos(absRel * Math.PI * 0.5);
-        const tx = rel * w * 0.38;
-        el.style.opacity = (op * op * 0.92).toFixed(4);
-        el.style.transform = `translate3d(${tx.toFixed(2)}px, -50%, 0)`;
+        const op = absRel >= 0.45 ? 0 : Math.cos((absRel / 0.45) * Math.PI * 0.5);
+        const ty = rel * 24;
+        el.style.opacity = (op * op).toFixed(4);
+        el.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
       });
 
       if (workMetaRef.current) {
@@ -347,39 +376,7 @@ export default function App() {
         }
       }
 
-      // 03 PUNCH
-      const pIn = smoothstep(m.punch.start - 240, m.punch.start + 180, sy);
-      const pOut = smoothstep(m.punch.end - 220, m.punch.end + 180, sy);
-      const pVis = pIn * (1 - pOut);
-      if (punchLayerRef.current) {
-        punchLayerRef.current.style.opacity = String(pVis);
-        punchLayerRef.current.style.visibility = pVis > 0.004 ? 'visible' : 'hidden';
-        const lift = (1 - pIn) * 42 - pOut * 42;
-        punchLayerRef.current.style.transform = `translate3d(0, ${lift.toFixed(1)}px, 0) scale(${(0.95 + pIn * 0.05).toFixed(3)})`;
-      }
-
-      // 04 IMPACT WALL
-      const iIn = smoothstep(m.impact.start - 240, m.impact.start + 200, sy);
-      const iOut = smoothstep(m.impact.end - 180, m.impact.end + 200, sy);
-      const iVis = iIn * (1 - iOut);
-      const iProg = segProgress(sy, m.impact);
-      if (impactLayerRef.current) {
-        impactLayerRef.current.style.opacity = String(iVis);
-        impactLayerRef.current.style.visibility = iVis > 0.004 ? 'visible' : 'hidden';
-        impactLayerRef.current.style.pointerEvents = iVis > 0.4 ? 'auto' : 'none';
-      }
-      if (impactListRef.current) {
-        const travel = Math.max(0, impactListRef.current.scrollHeight - h * 0.54);
-        const iy = -travel * clamp(iProg * 1.12 - 0.05, 0, 1);
-        impactListRef.current.style.transform = `translate3d(0, ${iy.toFixed(1)}px, 0)`;
-      }
-      if (impactStepsRef.current) {
-        const sIn = smoothstep(0.5, 0.82, iProg);
-        impactStepsRef.current.style.opacity = String(sIn);
-        impactStepsRef.current.style.transform = `translate3d(0, ${((1 - sIn) * 28).toFixed(1)}px, 0)`;
-      }
-
-      // 05 STACK — diagonal paper (#edece7) wipe
+      // 05 SKILLS (STACK) — diagonal paper (#edece7) wipe
       const stIn = smoothstep(m.stack.start - 360, m.stack.start + 320, sy);
       const stOut = smoothstep(m.stack.end - 220, m.stack.end + 260, sy);
       const wipeTop = lerp(118, 0, stIn);
@@ -407,7 +404,7 @@ export default function App() {
         setLightMode(nextLight);
       }
 
-      // 06 ABOUT
+      // 06 EDUCATION & SUMMARY (ABOUT)
       const aIn = smoothstep(m.about.start - 200, m.about.start + 240, sy);
       const aOut = smoothstep(m.about.end - 220, m.about.end + 200, sy);
       const aVis = aIn * (1 - aOut);
@@ -547,12 +544,12 @@ export default function App() {
             />
           </div>
 
-          {/* 01 HERO — hybrid konrad.design wordmark + geoffreyheckmann.com face lens & neonStrike bloom */}
+          {/* 01 HERO — Summary + single social dock + 360° 3D point-cloud face bust */}
           <section ref={heroLayerRef} className={`layer layer--hero ${rideReady ? 'is-ready' : ''} ${heroShock ? 'is-shock' : ''}`}>
             <div className="hero-ambient-bloom" aria-hidden="true" />
             <div className="hero-top-row">
-              <div ref={heroDockRef} className="hero-id-stack">
-                <span className="mono-dim"><Sparkles size={11} className="acc" /> (01) AI + ENGINEERING</span>
+              <div className="hero-id-stack">
+                <span className="mono-dim"><Sparkles size={11} className="acc" /> (01) FORWARD DEPLOYED ENGINEER</span>
                 <Glass
                   as="div"
                   tone="dark"
@@ -577,25 +574,49 @@ export default function App() {
                     <FileText size={13} /><span>Résumé</span>
                   </a>
                 </Glass>
-                <p ref={heroSubRef} className="hero-sub">
+                <p className="hero-sub">
                   I build GenAI and agentic AI workflows for enterprise banking.{' '}<br />
-                  Scroll down and the board rides through my work :)
+                  Scroll down and the board rides through my résumé :)
                 </p>
               </div>
 
               <div className="hero-face-slot">
-                <HeroFacePortal
-                  revealed={rideReady}
-                  onPulse={() => window.__boardTrigger?.('ollie')}
-                />
+                <HeroFacePortal revealed={rideReady} onPulse={handleFacePulse} />
               </div>
             </div>
-            <h1 ref={heroWordRef} className={`hero-wordmark ${rideReady ? 'is-lit' : ''}`} aria-label={PROFILE.wordmark}>
+            <h1 className={`hero-wordmark ${rideReady ? 'is-lit' : ''}`} aria-label={PROFILE.wordmark}>
               {PROFILE.wordmark}
             </h1>
           </section>
 
-          {/* 02 WORK — Silky damped 3D carousel with drag, buttons & liquid glass scrubber */}
+          {/* 02 PUNCH QUOTE */}
+          <section ref={punchLayerRef} className="layer layer--punch" style={{ opacity: 0, visibility: 'hidden' }}>
+            <div className="punch-wrap">
+              <h2 className="punch-quote">
+                <span className="acc">“</span>40% faster workflows.<span className="acc">”</span>
+              </h2>
+              <Glass
+                as="div"
+                tone="dark"
+                material="frosted"
+                look={{ blur: 1.0, opacity: 0.55, rim: 1.25 }}
+                className="punch-by-pill"
+              >
+                <CompanyLogo id="db" size={18} />
+                <span className="mono-dim">DEUTSCHE BANK</span>
+                <span className="mono-dim">·</span>
+                <CompanyLogo id="hcl" size={18} />
+                <span className="mono-dim">HCLTECH AIFORCE</span>
+              </Glass>
+            </div>
+          </section>
+
+          {/* 03 EXPERIENCE — Full résumé timeline with real company logos */}
+          <section ref={expLayerRef} className="layer layer--experience" style={{ opacity: 0, visibility: 'hidden' }}>
+            <ExperienceSection activeIdx={activeExpIdx} onSelect={jumpToExpIndex} />
+          </section>
+
+          {/* 04 PROJECTS (WORK) — Fixed non-overlapping header title ABOVE poster carousel */}
           <section
             ref={workLayerRef}
             className="layer layer--work"
@@ -606,29 +627,31 @@ export default function App() {
             onPointerCancel={handleWorkDragEnd}
             onPointerLeave={handleWorkDragEnd}
           >
-            <div className="work-bg-word" aria-hidden="true">
-              {WORK.map((item, idx) => (
-                <span
-                  key={item.id}
-                  ref={(el) => { workBgRefs.current[idx] = el; }}
-                  className="work-bg-title"
-                >
-                  {item.title}
+            <div className="work-header">
+              <Glass
+                as="div"
+                tone="dark"
+                material="frosted"
+                look={{ blur: 1.0, opacity: 0.52, rim: 1.2 }}
+                className="work-meta-pill"
+              >
+                <span ref={workMetaRef} className="mono-dim">
+                  <span className="acc">(01)</span> {WORK[0].category} — {WORK[0].year}
                 </span>
-              ))}
+              </Glass>
+              <div className="work-title-stage" aria-live="polite">
+                {WORK.map((item, idx) => (
+                  <h2
+                    key={item.id}
+                    ref={(el) => { workBgRefs.current[idx] = el; }}
+                    className="work-header-title"
+                  >
+                    {item.companyLogo && <CompanyLogo id={item.companyLogo} size={30} />}
+                    <span>{item.title}</span>
+                  </h2>
+                ))}
+              </div>
             </div>
-
-            <Glass
-              as="div"
-              tone="dark"
-              material="frosted"
-              look={{ blur: 1.0, opacity: 0.52, rim: 1.2 }}
-              className="work-meta-pill"
-            >
-              <span ref={workMetaRef} className="mono-dim">
-                <span className="acc">(01)</span> {WORK[0].category} — {WORK[0].year}
-              </span>
-            </Glass>
 
             <div className="work-track">
               {WORK.map((item, idx) => (
@@ -660,21 +683,48 @@ export default function App() {
                     className="work-poster__face"
                   >
                     <PosterArt item={item} />
-                    {item.github && (
-                      <a
-                        href={item.github}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="work-poster__gh"
-                        onClick={(e) => e.stopPropagation()}
-                        aria-label={`${item.title} on GitHub`}
-                        title="Open GitHub repository"
-                      >
-                        <GitHubIcon size={13} />
-                        <span>GitHub</span>
-                        <ExternalLink size={11} />
-                      </a>
+
+                    {/* Top-right clickable action pills: Live (when present) + GitHub */}
+                    {(item.liveUrl || item.github) && (
+                      <div className="work-poster__actions" onClick={(e) => e.stopPropagation()}>
+                        {item.liveUrl && (
+                          <a
+                            href={item.liveUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="work-poster__btn work-poster__btn--live"
+                            aria-label={`${item.title} live demo`}
+                          >
+                            <Globe size={12} />
+                            <span>Live</span>
+                            <ExternalLink size={10} />
+                          </a>
+                        )}
+                        {item.github && (
+                          <a
+                            href={item.github}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="work-poster__btn"
+                            aria-label={`${item.title} on GitHub`}
+                          >
+                            <GitHubIcon size={12} />
+                            <span>GitHub</span>
+                            <ExternalLink size={10} />
+                          </a>
+                        )}
+                      </div>
                     )}
+
+                    {/* Tech logo chips strip cleanly tucked bottom-left inside poster */}
+                    <div className="work-poster__logos" aria-hidden="true">
+                      {item.tech.slice(0, 4).map((t) => (
+                        <span key={t} className="work-tech-chip" title={t}>
+                          <TechLogo name={t} size={11} tone="dark" />
+                          <span>{t}</span>
+                        </span>
+                      ))}
+                    </div>
                   </Glass>
                   <div className="work-poster__reflect" aria-hidden="true">
                     <PosterArt item={item} />
@@ -683,7 +733,6 @@ export default function App() {
               ))}
             </div>
 
-            {/* Liquid Glass Carousel Controls & Scrubber Dock */}
             <div className="work-controls">
               <Glass
                 as="button"
@@ -738,104 +787,7 @@ export default function App() {
             </div>
           </section>
 
-          {/* 03 PUNCH QUOTE */}
-          <section ref={punchLayerRef} className="layer layer--punch" style={{ opacity: 0, visibility: 'hidden' }}>
-            <div className="punch-wrap">
-              <h2 className="punch-quote">
-                <span className="acc">“</span>40% faster workflows.<span className="acc">”</span>
-              </h2>
-              <Glass
-                as="div"
-                tone="dark"
-                material="frosted"
-                look={{ blur: 1.0, opacity: 0.55, rim: 1.25 }}
-                className="punch-by-pill"
-              >
-                <Building2 size={12} className="acc" />
-                <span className="mono-dim">DEUTSCHE BANK · HCLTECH AIFORCE</span>
-              </Glass>
-            </div>
-          </section>
-
-          {/* 04 IMPACT WALL */}
-          <section ref={impactLayerRef} className="layer layer--impact" style={{ opacity: 0, visibility: 'hidden' }}>
-            <div className="impact-grid">
-              <Glass
-                as="div"
-                tone="dark"
-                material="frosted"
-                interactive
-                look={{ blur: 1.2, opacity: 0.58, rim: 1.35, lensing: 1.3, shadow: 1.2 }}
-                className="impact-feature"
-              >
-                <img
-                  src={AVATAR}
-                  onError={(e) => { e.currentTarget.src = AVATAR_FALLBACK; }}
-                  alt={PROFILE.name}
-                  className="impact-feature__img"
-                />
-                <div className="impact-feature__shade" />
-                <div className="impact-feature__meta">
-                  <span className="mono-acc"><Briefcase size={11} /> HCLTECH · 2022–PRESENT</span>
-                  <strong>{PROFILE.name}</strong>
-                  <span className="mono-dim">{PROFILE.title.toUpperCase()}</span>
-                </div>
-              </Glass>
-
-              <div className="impact-col-right">
-                <div ref={impactListRef} className="impact-list">
-                  {ENGAGEMENTS.map((e) => (
-                    <Glass
-                      key={e.num}
-                      as="article"
-                      tone="dark"
-                      material="regular"
-                      interactive
-                      look={{ blur: 1.05, opacity: 0.42, rim: 1.15 }}
-                      className="impact-item-glass"
-                    >
-                      <div className="impact-num mono-acc">
-                        <Building2 size={11} /> {e.num}
-                      </div>
-                      <blockquote className="impact-quote">
-                        <span className="acc">“</span>{e.quote}
-                      </blockquote>
-                      <div className="impact-who">
-                        <strong>{e.who}</strong>
-                        <span className="mono-dim"> · {e.role}</span>
-                      </div>
-                    </Glass>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div ref={impactStepsRef} className="impact-steps">
-              {STEPS.map((st, idx) => {
-                const Icon = STEP_ICONS[idx];
-                return (
-                  <Glass
-                    key={st.num}
-                    as="div"
-                    tone="dark"
-                    material="frosted"
-                    interactive
-                    look={{ blur: 1.1, opacity: 0.55, rim: 1.25 }}
-                    className="impact-step"
-                  >
-                    <div className="impact-step__head">
-                      <span className="mono-acc">{st.num}</span>
-                      <Icon size={14} className="acc" />
-                    </div>
-                    <div className="impact-step__title">{st.title}</div>
-                    <p className="impact-step__text">{st.text}</p>
-                  </Glass>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* 05 STACK — Warm paper (#edece7) diagonal wipe + Light Liquid Glass + ImageTrail */}
+          {/* 05 CORE SKILLS (STACK) — Warm paper (#edece7) diagonal wipe + real tech logos */}
           <section ref={stackLayerRef} className="layer layer--stack" style={{ visibility: 'hidden' }}>
             <div className="stack-trail" aria-hidden="true">
               <ImageTrail
@@ -854,7 +806,7 @@ export default function App() {
             <GlassThemeProvider appearance="light" design="liquid">
               <div className="stack-inner">
                 <div className="stack-eyebrow mono-ink">
-                  <Layers size={12} /> (04) CAPABILITIES
+                  <Layers size={12} /> (04) CORE SKILLS &amp; CERTIFICATIONS
                 </div>
                 <BlurText
                   text="Agentic AI. Built for production."
@@ -903,7 +855,14 @@ export default function App() {
                           <Icon size={15} className="stack-row__ico" />
                           <span>{g.label}</span>
                         </span>
-                        <span className="stack-row__items">{g.items.join(' · ')}</span>
+                        <span className="stack-row__chips">
+                          {g.items.map((skill) => (
+                            <span key={skill} className="skill-logo-chip">
+                              <TechLogo name={skill} size={13} tone="light" />
+                              <span>{skill}</span>
+                            </span>
+                          ))}
+                        </span>
                       </Glass>
                     );
                   })}
@@ -912,7 +871,7 @@ export default function App() {
             </GlassThemeProvider>
           </section>
 
-          {/* 06 ABOUT */}
+          {/* 06 EDUCATION, CERTIFICATIONS & SUMMARY (ABOUT) */}
           <section ref={aboutLayerRef} className="layer layer--about" style={{ opacity: 0, visibility: 'hidden' }}>
             <div ref={aboutPhotoRef} className="about-backdrop" aria-hidden="true">
               <div className="about-ledge" />
@@ -920,8 +879,8 @@ export default function App() {
             </div>
             <div className="about-inner">
               <div className="about-top mono-dim">
-                <span><User size={11} className="acc" /> (05) ABOUT</span>
-                <span><MapPin size={11} className="acc" /> FIG. 05 · MEERUT → NOIDA, IN</span>
+                <span><GraduationCap size={12} className="acc" /> (05) EDUCATION &amp; SUMMARY</span>
+                <span><MapPin size={11} className="acc" /> MEERUT → NOIDA, IN</span>
               </div>
               <h2 className="about-head">
                 <BlurText
@@ -942,8 +901,12 @@ export default function App() {
                   look={{ blur: 1.1, opacity: 0.48, rim: 1.2 }}
                   className="about-card"
                 >
+                  <div className="about-card__hd mono-acc"><Briefcase size={11} /> PROFESSIONAL SUMMARY</div>
                   <p className="about-bio">
                     Forward Deployed Engineer with 5 years of software engineering experience, including 2+ years working directly with client stakeholders across 6–7 teams at Deutsche Bank delivering GenAI and agentic AI workflows inside HCLTech AIForce.
+                  </p>
+                  <p className="about-bio about-bio--mt">
+                    Previously engineered C# Windows software for Keysight’s LTE &amp; 5G NR simulator, researched patents at TT Consultants, and programmed solar microcontrollers at Signify Innovations. Outside work: {FUN.map((f) => f.title.toLowerCase()).join(' and ')}.
                   </p>
                 </Glass>
                 <Glass
@@ -953,9 +916,15 @@ export default function App() {
                   look={{ blur: 1.1, opacity: 0.48, rim: 1.2 }}
                   className="about-card"
                 >
-                  <p className="about-bio">
-                    Before GenAI, I built C# Windows software for Keysight’s LTE &amp; 5G NR simulator, researched patents at TT Consultants, and programmed solar microcontrollers at Signify Innovations. Outside work: {FUN.map((f) => f.title.toLowerCase()).join(' and ')}.
-                  </p>
+                  <div className="about-card__hd mono-acc"><GraduationCap size={12} /> EDUCATION</div>
+                  <div className="about-logo-block">
+                    <CompanyLogo id="iiituna" size={40} />
+                    <div>
+                      <strong className="about-edu-deg">{EDUCATION.degree}</strong>
+                      <div className="mono-dim about-edu-school">{EDUCATION.school}</div>
+                      <div className="mono-acc about-edu-yr">{EDUCATION.year}</div>
+                    </div>
+                  </div>
                 </Glass>
                 <Glass
                   as="div"
@@ -966,18 +935,25 @@ export default function App() {
                   className="about-specs"
                 >
                   <div className="about-spec-row">
-                    <span className="mono-dim"><MapPin size={11} className="acc" /> BASED</span>
-                    <span>{PROFILE.locationShort}</span>
-                  </div>
-                  <div className="about-spec-row">
-                    <span className="mono-dim"><GraduationCap size={12} className="acc" /> EDUCATION</span>
-                    <span>{EDUCATION.degree}</span>
-                    <span className="mono-dim">{EDUCATION.school} · {EDUCATION.year}</span>
-                  </div>
-                  <div className="about-spec-row">
                     <span className="mono-dim"><Award size={12} className="acc" /> CERTIFICATIONS</span>
-                    <span>AWS Partner: Agentic AI Essentials</span>
-                    <span className="mono-dim">Mastering Generative AI and ChatGPT</span>
+                    <div className="about-cert-item">
+                      <CompanyLogo id="aws" size={22} />
+                      <span>AWS Partner: Agentic AI Essentials</span>
+                    </div>
+                    <div className="about-cert-item">
+                      <TechLogo name="ChatGPT" size={14} tone="dark" />
+                      <span>Mastering Generative AI and ChatGPT</span>
+                    </div>
+                  </div>
+                  <div className="about-spec-row">
+                    <span className="mono-dim"><Building2 size={11} className="acc" /> EXPERIENCE TIMELINE</span>
+                    <div className="about-org-logos">
+                      <span className="about-org-pill" title="HCLTech"><CompanyLogo id="hcl" size={16} /></span>
+                      <span className="about-org-pill" title="Deutsche Bank"><CompanyLogo id="db" size={16} /></span>
+                      <span className="about-org-pill" title="Keysight"><CompanyLogo id="keysight" size={16} /></span>
+                      <span className="about-org-pill" title="TT Consultants"><CompanyLogo id="tt" size={16} /></span>
+                      <span className="about-org-pill" title="Signify"><CompanyLogo id="signify" size={16} /></span>
+                    </div>
                   </div>
                 </Glass>
               </div>
@@ -1050,7 +1026,7 @@ export default function App() {
                 </h2>
                 <p className="ab-sub">
                   You played with one for <span ref={pxCounterRef} className="acc">0 px</span> anyway. And<br />
-                  looked through my work on the way.
+                  looked through my résumé on the way.
                 </p>
               </div>
 
@@ -1106,9 +1082,16 @@ export default function App() {
               <div className="footer-cols">
                 <div className="footer-col">
                   <div className="mono-dim footer-col__hd">MENU</div>
-                  {['work', 'impact', 'stack', 'about', 'faq', 'contact'].map((id) => (
+                  {[
+                    ['EXPERIENCE', 'experience'],
+                    ['PROJECTS', 'work'],
+                    ['SKILLS', 'stack'],
+                    ['EDUCATION', 'about'],
+                    ['FAQ', 'faq'],
+                    ['CONTACT', 'contact'],
+                  ].map(([lbl, id]) => (
                     <button key={id} type="button" className="footer-link" onClick={() => jumpTo(id)}>
-                      {id.toUpperCase()}
+                      {lbl}
                     </button>
                   ))}
                 </div>
@@ -1152,7 +1135,6 @@ export default function App() {
             onGrabState={setBoardGrabbed}
           />
 
-          {/* Floating Liquid Glass trick readout */}
           {trickToast && (
             <Glass
               key={trickToast.id}
@@ -1173,7 +1155,6 @@ export default function App() {
             </Glass>
           )}
 
-          {/* Fixed Bottom Liquid Glass HUD */}
           <div ref={footHudRef} className={`fbot-wrap ${lightMode ? 'fbot--ink' : ''}`} aria-hidden="true">
             <Glass
               as="div"
@@ -1183,8 +1164,8 @@ export default function App() {
               className="fbot"
             >
               <span><MapPin size={11} /> {PROFILE.locationShort}</span>
-              <span>SCROLL TO CRUISE · DRAG WORK</span>
-              <span>CLICK, FLICK, OR DRAG BOARD</span>
+              <span>SCROLL TO CRUISE · DRAG PROJECTS</span>
+              <span>SPIN 3D FACE · FLICK BOARD</span>
               <span className="fbot__avail"><i className="footer-sq" /> AVAILABLE</span>
             </Glass>
           </div>
