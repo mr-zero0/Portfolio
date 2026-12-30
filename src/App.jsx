@@ -28,6 +28,7 @@ import MaskedPhone from './components/MaskedPhone';
 import ExperienceSection, { FLAT_EXPERIENCE } from './components/ExperienceSection';
 import SkateboardStage from './components/SkateboardStage';
 import CobblestoneWorld from './components/CobblestoneWorld';
+import ChessBackdrop from './components/ChessBackdrop';
 import InteractiveChess from './components/InteractiveChess';
 import PosterArt from './components/PosterArt';
 import ContactDrawer from './components/ContactDrawer';
@@ -109,6 +110,8 @@ export default function App() {
   const [isFooter, setIsFooter] = useState(false);
   const [boardGrabbed, setBoardGrabbed] = useState(false);
   const [worldActive, setWorldActive] = useState(false);
+  const [footerActive, setFooterActive] = useState(false);
+  const [chessOpen, setChessOpen] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
   const [vp, setVp] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1440,
@@ -290,6 +293,7 @@ export default function App() {
     let lastWorkIdx = 0;
     let lastLight = false;
     let lastFooter = false;
+    let lastFooterMount = false;
     let lastWorld = false;
     let lastWorkMetaKey = '';
     const isTouchLike = window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 810;
@@ -522,6 +526,12 @@ export default function App() {
       if (nextFooter !== lastFooter) {
         lastFooter = nextFooter;
         setIsFooter(nextFooter);
+        if (!nextFooter) setChessOpen(false);
+      }
+      const needFooter = ftIn > 0.01;
+      if (needFooter !== lastFooterMount) {
+        lastFooterMount = needFooter;
+        setFooterActive(needFooter);
       }
     };
 
@@ -1244,14 +1254,37 @@ export default function App() {
             </Glass>
           </section>
 
-          {/* 10 FOOTER — Contact Info + Interactive Heirloom 2D Chessboard */}
-          <section ref={footerLayerRef} className="layer layer--footer" style={{ opacity: 0, visibility: 'hidden' }}>
+          {/* 10 FOOTER — Warm Obsidian Gallery: 3D Chess on scroll -> 2D Playable Board on hover/tap */}
+          <section ref={footerLayerRef} className={`layer layer--footer ${chessOpen ? 'is-chess-open' : ''}`} style={{ opacity: 0, visibility: 'hidden' }}>
             <div className="footer-scene" aria-hidden="true">
+              <div className="footer-scene__lines" />
               <div className="footer-scene__glow-left" />
               <div className="footer-scene__spot" />
+              <div className="footer-scene__dots" />
               <div className="footer-scene__floor" />
             </div>
-            <div className="footer-layout">
+
+            {/* Desktop real WebGL 3D Staunton board (zero WebGL mounted on mobile to prevent VRAM crash) */}
+            {!isSmallScreen && <ChessBackdrop active={footerActive} dimmed={chessOpen} />}
+            <div className="footer-chess-scrim" aria-hidden="true" />
+
+            {/* Subtle hover zone directly over the 3D chessboard to transform into playable 2D board */}
+            {!chessOpen && (
+              <button
+                type="button"
+                className="chess-hover-zone"
+                onMouseEnter={() => { if (window.innerWidth >= 810) setChessOpen(true); }}
+                onClick={() => setChessOpen(true)}
+                aria-label="Open interactive chessboard — Can you find the best move?"
+              >
+                <span className="chess-hover-cue">
+                  <i className="chess-cue-dot" />
+                  <span>{isSmallScreen ? 'TAP TO PLAY →' : 'HOVER TO PLAY →'}</span>
+                </span>
+              </button>
+            )}
+
+            <div className={`footer-layout ${chessOpen ? 'is-open' : ''}`}>
               <div className="footer-inner">
                 <div className="mono-dim">SESSION’S OVER</div>
                 <button
@@ -1305,8 +1338,12 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="footer-chess-slot">
-                <InteractiveChess />
+              {/* 2D board stays dormant/tilted on mobile (zero WebGL!) and smoothly unfolds into play on hover/tap */}
+              <div
+                className={`footer-chess-slot ${chessOpen ? 'is-open' : ''}`}
+                onClick={() => { if (!chessOpen) setChessOpen(true); }}
+              >
+                <InteractiveChess onClose={chessOpen ? () => setChessOpen(false) : null} />
               </div>
             </div>
 

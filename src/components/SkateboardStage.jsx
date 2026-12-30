@@ -971,9 +971,9 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
       );
       const qFooter = qTilt.multiply(qUpright);
 
-      x = lerp(x, isMobile ? 0.80 : 3.12, pFooter);
-      y = lerp(y, isMobile ? -1.42 : -0.22, pFooter);
-      scale = lerp(scale, baseScale * (isMobile ? 0.44 : 1.04), pFooter);
+      x = lerp(x, isMobile ? 0.70 : 3.12, pFooter);
+      y = lerp(y, isMobile ? -1.58 : -0.22, pFooter);
+      scale = lerp(scale, baseScale * (isMobile ? 0.36 : 1.04), pFooter);
       shadowOpacity = lerp(shadowOpacity, 0.0, pFooter);
       reflectOpacity = lerp(reflectOpacity, 0.0, pFooter);
 
@@ -1096,10 +1096,10 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
 
       // Footer showcase position strictly OFF the chessboard:
       // Desktop: gallery corridor between the chess a-file & upright leaning skateboard
-      // Mobile: clean open dark band between ELSEWHERE card and chessboard rank 1
+      // Mobile: open floor strip below the tilted chessboard & beside the leaning skateboard
       tmpCubeFootPos.set(
-        isMobile ? 0.0 : 2.18,
-        isMobile ? 0.46 : -0.45 + cubeHover * 0.8 + cubeHopY * 0.7,
+        isMobile ? -0.62 : 2.18,
+        isMobile ? -1.62 : -0.45 + cubeHover * 0.8 + cubeHopY * 0.7,
         isMobile ? 0.25 : 0.22
       );
       tmpCubeSpinEuler.set(
@@ -1143,15 +1143,12 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
       accentFill.intensity = lerp(0.65, 2.2, pWorld);
       keyLight.color.setHex(pWorld > 0.5 ? 0xffdfb0 : 0xfff1d6);
 
-      const pFooterFade = smoothstep(0.02, 0.34, pFooter);
+      // Keep leaning birch skateboard & solved Rubik's cube clearly visible on Footer
       if (canvasRef.current) {
-        canvasRef.current.style.opacity = String(1 - pFooterFade);
-        canvasRef.current.style.visibility = pFooterFade >= 0.99 ? 'hidden' : 'visible';
+        canvasRef.current.style.opacity = '1';
+        canvasRef.current.style.visibility = 'visible';
       }
-      // Pause heavy GPU draw when Footer's interactive chessboard owns the viewport
-      if (pFooterFade < 0.995) {
-        renderer.render(scene, camera);
-      }
+      renderer.render(scene, camera);
     };
 
     rafId = requestAnimationFrame(render);

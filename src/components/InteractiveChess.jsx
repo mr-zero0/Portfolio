@@ -9,13 +9,22 @@ import {
   applyMove,
   getGameStatus,
   getLegalMovesForSquare,
-  isKingInCheck,
   isLightSquare,
   parseFen,
   pickWhiteReply,
   pieceColor,
   rcToSq,
 } from '../utils/chessEngine';
+
+/* Exact required Gold Coin Game moves before transitioning into free play */
+const REQUIRED_GOLD_MOVES = {
+  '': 'c3-g3',
+  'c3-g3,g5-g3': 'd4-e2',
+  'c3-g3,f2-g3': 'd4-e2',
+  'c3-g3,h2-g3': 'd4-e2',
+  'c3-g3,g5-g3,d4-e2,g1-h1': 'e2-g3',
+  'c3-g3,f2-g3,d4-e2,g1-h1': 'f8-f1',
+};
 
 /* High-craft classic Staunton SVG vector pieces (antique ivory boxwood vs satin ebonized rosewood) */
 function StauntonPiece({ piece }) {
@@ -83,14 +92,16 @@ function StauntonPiece({ piece }) {
   );
 }
 
-export default function InteractiveChess() {
+export default function InteractiveChess({ onClose }) {
   const [game, setGame] = useState(() => parseFen(INITIAL_FEN));
   const [selected, setSelected] = useState(null);
   const [lastMove, setLastMove] = useState(INITIAL_HIGHLIGHTS);
-  const [history, setHistory] = useState([]); // [{ state, lastMove, san, key, status, note }]
+  const [history, setHistory] = useState([]);
   const [moveKeys, setMoveKeys] = useState([]);
   const [hint, setHint] = useState(null);
   const [statusNote, setStatusNote] = useState('');
+  const [wrongFlash, setWrongFlash] = useState(false);
+  const [solvedStory, setSolvedStory] = useState(false);
   const [thinking, setThinking] = useState(false);
   const timerRef = useRef(0);
 
@@ -134,7 +145,7 @@ export default function InteractiveChess() {
       } else {
         setStatusNote(`White played ${reply.san}`);
       }
-    }, 420);
+    }, 440);
   }, []);
 
   const playBlackMove = useCallback((from, to) => {
@@ -142,39 +153,55 @@ export default function InteractiveChess() {
     if (!res) return;
     window.clearTimeout(timerRef.current);
     const mvKey = `${from}-${to}`;
+    const histKey = moveKeys.join(',');
+    const expectedBest = REQUIRED_GOLD_MOVES[histKey];
+
+    // If the player plays anything other than the Gold Coin Game winning move, nudge & revert cleanly!
+    if (expectedBest && mvKey !== expectedBest) {
+      const prevGame = game;
+      const prevLast = lastMove;
+      setGame(res.state);
+      setLastMove([from, to]);
+      setSelected(null);
+      setHint(null);
+      setWrongFlash(true);
+      setStatusNote(`Try again — a stronger move exists than ${res.san}!`);
+      setThinking(true);
+      timerRef.current = window.setTimeout(() => {
+        setGame(prevGame);
+        setLastMove(prevLast);
+        setWrongFlash(false);
+        setThinking(false);
+      }, 950);
+      return;
+    }
+
     const nextKeys = [...moveKeys, mvKey];
-    const snap = {
-      state: game,
-      lastMove,
-      moveKeys,
-      san: res.san,
-      key: mvKey,
-      status: res.status,
-    };
+    const snap = { state: game, lastMove, moveKeys, san: res.san, key: mvKey, status: res.status };
     const nextHistory = [...history, snap];
 
     setGame(res.state);
     setSelected(null);
     setHint(null);
+    setWrongFlash(false);
     setLastMove([from, to]);
     setMoveKeys(nextKeys);
     setHistory(nextHistory);
 
-    if (res.status === 'checkmate') {
+    if (moveKeys.length === 0 && mvKey === 'c3-g3') {
+      setSolvedStory(true);
+      setStatusNote('23... Qg3!! — You found the winning idea!');
+    } else if (res.status === 'checkmate') {
+      setSolvedStory(true);
       setStatusNote(`Checkmate! ${res.san}`);
       return;
-    }
-    if (res.status === 'stalemate') {
+    } else if (res.status === 'stalemate') {
       setStatusNote('Stalemate');
       return;
-    }
-
-    if (moveKeys.length === 0 && from === 'c3' && to === 'g3') {
-      setStatusNote('Qg3!! — brilliant sacrifice');
     } else if (res.san === 'Ne2+') {
-      setStatusNote('Ne2+ — royal fork!');
+      setStatusNote('24... Ne2+ — Royal fork!');
     } else if (res.san === 'Nxg3+') {
-      setStatusNote('Nxg3+ — double pin!');
+      setStatusNote('25... Nxg3+ — Double pin!');
     } else {
       setStatusNote(res.san);
     }
@@ -200,10 +227,10 @@ export default function InteractiveChess() {
   const handleUndo = () => {
     window.clearTimeout(timerRef.current);
     setThinking(false);
+    setWrongFlash(false);
     setSelected(null);
     setHint(null);
     if (!history.length) return;
-    // Undo back to player's (Black's) turn
     let idx = history.length - 1;
     while (idx > 0 && history[idx].state.turn !== 'b') idx--;
     const target = history[idx];
@@ -211,15 +238,18 @@ export default function InteractiveChess() {
     setMoveKeys(target.moveKeys || []);
     setLastMove(idx === 0 ? INITIAL_HIGHLIGHTS : history[idx - 1].lastMove);
     setHistory(history.slice(0, idx));
+    if (idx === 0) setSolvedStory(false);
     setStatusNote('');
   };
 
   const handleReset = () => {
     window.clearTimeout(timerRef.current);
     setThinking(false);
+    setWrongFlash(false);
     setGame(parseFen(INITIAL_FEN));
     setSelected(null);
     setHint(null);
+    setSolvedStory(false);
     setLastMove(INITIAL_HIGHLIGHTS);
     setHistory([]);
     setMoveKeys([]);
@@ -232,15 +262,16 @@ export default function InteractiveChess() {
     if (h) {
       setHint(h);
       setSelected(h.from);
-      setStatusNote(`Try ${h.label}`);
+      setStatusNote(`Hint: ${h.label}`);
     } else {
-      setStatusNote('Find the strongest forcing check or capture');
+      setStatusNote('Find the strongest forcing move');
     }
   };
 
   const tryHistoricLine = (whiteTo) => {
-    // Allow curious players to see White's two instant-mate responses after 23... Qg3
     window.clearTimeout(timerRef.current);
+    setThinking(false);
+    setWrongFlash(false);
     const s0 = parseFen(INITIAL_FEN);
     const b1 = applyMove(s0, 'c3', 'g3');
     const wFrom = whiteTo === 'f2-g3' ? 'f2' : whiteTo === 'h2-g3' ? 'h2' : 'g5';
@@ -250,6 +281,7 @@ export default function InteractiveChess() {
     setGame(w1.state);
     setSelected(null);
     setHint(null);
+    setSolvedStory(true);
     setLastMove([wFrom, 'g3']);
     setMoveKeys(keys);
     setHistory([
@@ -262,9 +294,20 @@ export default function InteractiveChess() {
   const showBranches = moveKeys[0] === 'c3-g3' && moveKeys.length <= 2;
 
   return (
-    <div className="chess-card">
+    <div className={`chess-card ${wrongFlash ? 'is-wrong' : ''}`}>
+      <div className="chess-prompt-bar">
+        <span className="chess-prompt-txt">
+          <i className={`chess-turn-dot ${game.turn === 'b' ? 'is-b' : 'is-w'}`} />
+          <span>{statusNote || 'Can you find the best move here?'}</span>
+        </span>
+        {onClose && (
+          <button type="button" className="chess-close-btn" onClick={onClose} aria-label="Back to 3D view">
+            3D ×
+          </button>
+        )}
+      </div>
+
       <div className="chess-frame">
-        {/* Shared SVG wood & piece shading gradients */}
         <svg width="0" height="0" className="chess-defs" aria-hidden="true">
           <defs>
             <linearGradient id="stIvory" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -322,11 +365,16 @@ export default function InteractiveChess() {
         </div>
       </div>
 
+      {solvedStory && (
+        <div className="chess-story" role="status">
+          <div className="chess-story__title">The Gold Coin Game · S. Levitsky vs. F. Marshall</div>
+          <p className="chess-story__body">
+            Breslau, July 20, 1912. After <strong>23… Qg3!!</strong>, spectators reportedly showered the board with gold coins — every capture loses (<strong>24. hxg3 Ne2#</strong>, <strong>24. fxg3 Ne2+ 25. Kh1 Rxf1#</strong>, or <strong>24. Qxg3 Ne2+ 25. Kh1 Nxg3+</strong>).
+          </p>
+        </div>
+      )}
+
       <div className="chess-bar">
-        <span className={`chess-status ${gameStatus === 'checkmate' ? 'is-mate' : ''}`}>
-          <i className={`chess-turn-dot ${game.turn === 'b' ? 'is-b' : 'is-w'}`} />
-          <span>{statusNote || (game.turn === 'b' ? 'Black to move' : 'White thinking…')}</span>
-        </span>
         <div className="chess-actions">
           {showBranches && (
             <div className="chess-branches">
