@@ -113,6 +113,7 @@ export default function App() {
   const [worldActive, setWorldActive] = useState(false);
   const [footerActive, setFooterActive] = useState(false);
   const [chessOpen, setChessOpen] = useState(false);
+  const [chessHover, setChessHover] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
   const [vp, setVp] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1440,
@@ -142,7 +143,6 @@ export default function App() {
   const footerLayerRef = useRef(null);
   const footerMailArrowRef = useRef(null);
   const footerMailTxtRef = useRef(null);
-  const chessCloseGuardRef = useRef(0);
   const dragStateRef = useRef({ active: false, startX: 0, startClientY: 0, startY: 0, moved: 0, axis: null });
 
   const trailImages = useMemo(() => makeTrailImages(), []);
@@ -529,7 +529,10 @@ export default function App() {
       if (nextFooter !== lastFooter) {
         lastFooter = nextFooter;
         setIsFooter(nextFooter);
-        if (!nextFooter) setChessOpen(false);
+        if (!nextFooter) {
+          setChessOpen(false);
+          setChessHover(false);
+        }
       }
       const needFooter = ftIn > 0.01;
       if (needFooter !== lastFooterMount) {
@@ -547,10 +550,12 @@ export default function App() {
   const isNarrowChess = vp.w < 810;
 
   const openChessFromClick = useCallback(() => {
+    setChessHover(false);
     setChessOpen(true);
   }, []);
 
   const closeChess = useCallback(() => {
+    setChessHover(false);
     setChessOpen(false);
   }, []);
 
@@ -1284,18 +1289,27 @@ export default function App() {
             {!isNarrowChess && <ChessBackdrop active={footerActive} dimmed={chessOpen} />}
             <div className="footer-chess-scrim" aria-hidden="true" />
 
-            {/* Desktop hover zone over the 3D chessboard: PLAY appears ONLY while hovering; disappears when cursor leaves; clicking PLAY opens 2D board */}
+            {/* Desktop hover zone covering full 3D chessboard: PLAY mounts ONLY while cursor is over the board and unmounts immediately on leave */}
             {!chessOpen && !isNarrowChess && (
-              <div className="chess-hover-zone" aria-label="Interactive chessboard">
-                <button
-                  type="button"
-                  className="chess-play-btn"
-                  onClick={openChessFromClick}
-                  aria-label="Play the chess position"
-                >
-                  <Play size={13} fill="currentColor" aria-hidden="true" />
-                  <span>PLAY</span>
-                </button>
+              <div
+                className="chess-hover-zone"
+                aria-label="Interactive chessboard"
+                onPointerEnter={() => setChessHover(true)}
+                onPointerLeave={() => setChessHover(false)}
+                onMouseEnter={() => setChessHover(true)}
+                onMouseLeave={() => setChessHover(false)}
+              >
+                {chessHover && (
+                  <button
+                    type="button"
+                    className="chess-play-btn"
+                    onClick={openChessFromClick}
+                    aria-label="Play the chess position"
+                  >
+                    <Play size={13} fill="currentColor" aria-hidden="true" />
+                    <span>PLAY</span>
+                  </button>
+                )}
               </div>
             )}
 

@@ -2724,14 +2724,14 @@ a {
 .layer--footer.is-chess-open .footer-chess-scrim {
   opacity: 0;
 }
-/* Hover zone over the 3D chessboard: PLAY button appears ONLY while hovered and vanishes when cursor leaves */
+/* Hover zone covering the full 3D chessboard: PLAY renders instantly at opacity:1 while hovered and unmounts on leave */
 .chess-hover-zone {
   position: absolute;
-  left: 11%;
-  right: 27%;
-  bottom: 8%;
-  height: 48%;
-  z-index: 6;
+  left: 4%;
+  right: 24%;
+  bottom: 0;
+  height: 55%;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2741,44 +2741,35 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 26px;
+  padding: 12px 28px;
   border-radius: 999px;
-  background: rgba(16, 15, 19, 0.88);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 196, 56, 0.7);
+  background: rgba(16, 15, 20, 0.94);
+  border: 1.5px solid rgba(255, 196, 56, 0.85);
   box-shadow:
-    0 18px 42px -10px rgba(0, 0, 0, 0.88),
-    0 0 0 1px rgba(255, 196, 56, 0.16),
-    0 0 28px rgba(255, 186, 25, 0.22);
+    0 18px 42px -10px rgba(0, 0, 0, 0.92),
+    0 0 0 1px rgba(255, 196, 56, 0.2),
+    0 0 28px rgba(255, 186, 25, 0.32);
   font: 600 12px/1 var(--font-mono);
   letter-spacing: 0.14em;
   color: var(--color-paper);
   cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(6px) scale(0.95);
-  transition:
-    opacity 0.18s ease,
-    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.18s ease,
-    color 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.2s ease;
-}
-.chess-hover-zone:hover .chess-play-btn,
-.chess-play-btn:focus-visible {
   opacity: 1;
   pointer-events: auto;
-  transform: translateY(0) scale(1);
+  animation: chessPlayPop 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.18s ease, transform 0.16s ease;
+}
+@keyframes chessPlayPop {
+  from { transform: scale(0.96); }
+  to { transform: scale(1); }
 }
 .chess-play-btn:hover {
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: #111113;
   box-shadow:
-    0 20px 46px -10px rgba(0, 0, 0, 0.92),
-    0 0 34px rgba(255, 186, 25, 0.5);
-  transform: translateY(-2px) scale(1.03);
+    0 20px 46px -10px rgba(0, 0, 0, 0.94),
+    0 0 34px rgba(255, 186, 25, 0.56);
+  transform: translateY(-2px) scale(1.04);
 }
 .chess-mobile-scrim {
   display: none;
