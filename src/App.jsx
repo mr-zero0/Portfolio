@@ -322,7 +322,7 @@ export default function App() {
       }
 
       // 01 HERO
-      const pHeroOut = smoothstep(m.hero.start + 140, m.hero.end - 40, sy);
+      const pHeroOut = smoothstep(m.hero.start + 120, m.hero.end - 180, sy);
       if (heroLayerRef.current) {
         heroLayerRef.current.style.opacity = String(1 - pHeroOut);
         heroLayerRef.current.style.transform = `translate3d(0, ${(-pHeroOut * 84).toFixed(1)}px, 0)`;
@@ -336,6 +336,7 @@ export default function App() {
       if (punchLayerRef.current) {
         punchLayerRef.current.style.opacity = String(pVis);
         punchLayerRef.current.style.visibility = pVis > 0.004 ? 'visible' : 'hidden';
+        punchLayerRef.current.style.pointerEvents = pVis > 0.4 ? 'auto' : 'none';
         punchLayerRef.current.classList.toggle('is-in', pVis > 0.32);
         const lift = (1 - pIn) * 42 - pOut * 42;
         punchLayerRef.current.style.transform = `translate3d(0, ${lift.toFixed(1)}px, 0) scale(${(0.95 + pIn * 0.05).toFixed(3)})`;
@@ -660,14 +661,67 @@ export default function App() {
             </button>
           </section>
 
-          {/* 02 PUNCH QUOTE */}
+          {/* 02 IMPACT SNAPSHOT (upgraded from single-line punch quote) */}
           <section ref={punchLayerRef} className="layer layer--punch" style={{ opacity: 0, visibility: 'hidden' }}>
             <div className="punch-wrap">
+              <div className="punch-eyebrow mono-dim">
+                <Sparkles size={12} className="acc" />
+                <span>IMPACT SNAPSHOT · ENTERPRISE AI &amp; LIVE BUILDS</span>
+              </div>
               <h2 className="punch-quote">
                 <span className="punch-word punch-word--1"><span className="acc">“</span><span className="punch-shimmer">40%</span></span>{' '}
                 <span className="punch-word punch-word--2">faster</span>{' '}
                 <span className="punch-word punch-word--3">workflows.<span className="acc">”</span></span>
               </h2>
+              <p className="punch-sub">
+                Measured across daily client-facing delivery at Deutsche Bank inside HCLTech AIForce — backed by 5 live-deployed open-source apps.
+              </p>
+
+              <div className="punch-metrics" role="list" aria-label="Verified impact metrics">
+                <Glass as="div" role="listitem" tone="dark" material="frosted" look={{ blur: 1.15, opacity: 0.56, rim: 1.25 }} className="punch-stat" style={{ '--i': 0 }}>
+                  <span className="punch-stat__val">~70%</span>
+                  <span className="punch-stat__lbl">Output accuracy</span>
+                  <span className="punch-stat__note">RAG + multi-agent compliance</span>
+                </Glass>
+                <Glass as="div" role="listitem" tone="dark" material="frosted" look={{ blur: 1.2, opacity: 0.62, rim: 1.45 }} className="punch-stat punch-stat--accent" style={{ '--i': 1 }}>
+                  <span className="punch-stat__val">~40%</span>
+                  <span className="punch-stat__lbl">Efficiency gain</span>
+                  <span className="punch-stat__note">Compliance &amp; migration workflows</span>
+                </Glass>
+                <Glass as="div" role="listitem" tone="dark" material="frosted" look={{ blur: 1.15, opacity: 0.56, rim: 1.25 }} className="punch-stat" style={{ '--i': 2 }}>
+                  <span className="punch-stat__val">~20%</span>
+                  <span className="punch-stat__lbl">Shorter SDLC</span>
+                  <span className="punch-stat__note">End-to-end delivery cycle time</span>
+                </Glass>
+                <Glass as="div" role="listitem" tone="dark" material="frosted" look={{ blur: 1.15, opacity: 0.56, rim: 1.25 }} className="punch-stat" style={{ '--i': 3 }}>
+                  <span className="punch-stat__val">6–7</span>
+                  <span className="punch-stat__lbl">Banking teams</span>
+                  <span className="punch-stat__note">7–8 Python tool connectors</span>
+                </Glass>
+                <Glass
+                  as="button"
+                  type="button"
+                  role="listitem"
+                  tone="dark"
+                  material="frosted"
+                  interactive
+                  look={{ blur: 1.15, opacity: 0.56, rim: 1.3 }}
+                  className="punch-stat punch-stat--link"
+                  style={{ '--i': 4 }}
+                  onClick={() => {
+                    setWorkFilter('live');
+                    setActiveWorkIdx(0);
+                    workBgRefs.current = [];
+                    posterRefs.current = [];
+                    jumpTo('work');
+                  }}
+                >
+                  <span className="punch-stat__val">5</span>
+                  <span className="punch-stat__lbl">Live apps ↗</span>
+                  <span className="punch-stat__note">3D, WebGL2, Stockfish &amp; games</span>
+                </Glass>
+              </div>
+
               <Glass
                 as="div"
                 tone="dark"
@@ -675,11 +729,17 @@ export default function App() {
                 look={{ blur: 1.0, opacity: 0.55, rim: 1.25 }}
                 className="punch-by-pill"
               >
-                <CompanyLogo id="db" size={18} />
+                <CompanyLogo id="db" size={16} />
                 <span className="mono-dim">DEUTSCHE BANK</span>
                 <span className="mono-dim">·</span>
-                <CompanyLogo id="hcl" size={18} />
+                <CompanyLogo id="hcl" size={16} />
                 <span className="mono-dim">HCLTECH AIFORCE</span>
+                <span className="mono-dim hide-sm">·</span>
+                <CompanyLogo id="keysight" size={16} className="hide-sm" />
+                <span className="mono-dim hide-sm">KEYSIGHT</span>
+                <button type="button" className="punch-jump-btn" onClick={() => jumpTo('experience')}>
+                  <span>EXPERIENCE →</span>
+                </button>
               </Glass>
             </div>
           </section>
