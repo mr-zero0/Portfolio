@@ -2639,8 +2639,8 @@ a {
   transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), filter 0.45s ease;
 }
 .chess-backdrop-canvas.is-dimmed {
-  opacity: 0.2;
-  filter: blur(4px);
+  opacity: 0.34;
+  filter: blur(2px);
 }
 .footer-chess-scrim {
   position: absolute;
@@ -2716,41 +2716,40 @@ a {
   align-items: flex-start;
   pointer-events: auto;
 }
-/* 2D Interactive Chessboard overlay (hidden on desktop until hovered/tapped; smooth 3D->2D perspective reveal) */
+/* 2D Interactive Chessboard sits normally inline inside the footer floor area — never fixed/modal, never dims or blocks contact info */
 .footer-chess-slot {
-  position: fixed;
-  left: 41%;
-  top: 52%;
-  transform: translate(-50%, -44%) perspective(1100px) rotateX(22deg) scale(0.9);
+  position: absolute;
+  left: clamp(190px, 28vw, 415px);
+  bottom: 42px;
+  transform: perspective(980px) rotateX(24deg) scale(0.92);
+  transform-origin: center bottom;
   opacity: 0;
   pointer-events: none;
-  z-index: 48;
+  z-index: 12;
   transition:
-    opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.46s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .footer-chess-slot.is-open {
   opacity: 1;
-  transform: translate(-50%, -50%) perspective(1100px) rotateX(0deg) scale(1);
+  transform: perspective(980px) rotateX(0deg) scale(1);
   pointer-events: auto;
-}
-.layer--footer.is-chess-open .footer-inner {
-  opacity: 0.34;
-  transition: opacity 0.35s ease;
 }
 
 /* Interactive Heirloom Walnut & Maple 2D Chessboard */
 .chess-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  width: min(448px, 86vw, calc(100vh - 210px));
-  padding: 12px;
-  border-radius: 20px;
-  background: rgba(14, 14, 17, 0.9);
-  backdrop-filter: blur(18px);
+  gap: 6px;
+  width: min(334px, 34vw, calc(100vh - 490px));
+  min-width: 248px;
+  padding: 9px;
+  border-radius: 16px;
+  background: rgba(14, 14, 17, 0.8);
+  backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 206, 98, 0.28);
-  box-shadow: 0 32px 80px -18px rgba(0, 0, 0, 0.92);
+  box-shadow: 0 22px 54px -18px rgba(0, 0, 0, 0.85);
 }
 .chess-card.is-wrong {
   animation: chessShake 0.34s ease;
@@ -2766,24 +2765,24 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 2px 4px;
+  gap: 8px;
+  padding: 1px 3px;
 }
 .chess-prompt-txt {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font: 500 11.5px/1.3 var(--font-mono);
-  letter-spacing: 0.03em;
+  gap: 7px;
+  font: 500 10.2px/1.28 var(--font-mono);
+  letter-spacing: 0.02em;
   color: var(--color-paper);
 }
 .chess-close-btn {
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.07);
   color: rgba(237, 236, 231, 0.85);
-  font: 600 9.5px/1 var(--font-mono);
+  font: 600 9px/1 var(--font-mono);
   letter-spacing: 0.08em;
   white-space: nowrap;
   flex-shrink: 0;
@@ -2795,23 +2794,68 @@ a {
   background: rgba(255, 186, 25, 0.12);
 }
 .chess-story {
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(255, 186, 25, 0.16) 0%, rgba(255, 140, 32, 0.07) 100%);
-  border: 1px solid rgba(255, 198, 72, 0.42);
-  animation: baselineRise 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, rgba(22, 18, 12, 0.88) 0%, rgba(16, 14, 11, 0.84) 100%);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 198, 72, 0.38);
+  box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.8);
+  animation: chessStoryIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes chessStoryIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@media (min-width: 1200px) {
+  .chess-story {
+    position: absolute;
+    left: calc(100% + 14px);
+    bottom: 0;
+    width: 228px;
+  }
+}
+@media (min-width: 810px) and (max-height: 790px) {
+  .footer-layout {
+    padding-top: calc(var(--bar-height) + 10px);
+  }
+  .footer-email {
+    margin: 4px 0 12px;
+  }
+  .footer-chess-slot {
+    left: clamp(230px, 26vw, 355px);
+    right: auto;
+    bottom: 14px;
+  }
+  .chess-card {
+    width: min(238px, 26vw, calc(100vh - 455px));
+    min-width: 218px;
+    padding: 6px;
+    gap: 4px;
+    border-radius: 13px;
+  }
+  .chess-frame { padding: 5px; border-radius: 9px; }
+  .chess-prompt-txt { font-size: 9px; }
+  .chess-close-btn { padding: 2px 7px; font-size: 8px; }
+  .chess-bar { padding: 4px 6px; }
+  .chess-ctrl-btn { padding: 3px 6px; font-size: 8px; }
+  .chess-story {
+    left: calc(100% + 12px);
+    width: 220px;
+    padding: 6px 8px;
+  }
+  .chess-story__body { font-size: 9.2px; line-height: 1.36; }
 }
 .chess-story__title {
-  font: 600 10.5px/1.2 var(--font-mono);
-  letter-spacing: 0.06em;
+  font: 600 9.5px/1.25 var(--font-mono);
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--color-accent);
   margin-bottom: 4px;
 }
 .chess-story__body {
   margin: 0;
-  font: 400 11px/1.48 var(--font-text);
-  color: rgba(237, 236, 231, 0.92);
+  font: 400 10.2px/1.44 var(--font-text);
+  color: rgba(237, 236, 231, 0.9);
 }
 .chess-story__body strong {
   color: #ffe39a;
@@ -2819,8 +2863,8 @@ a {
 }
 .chess-frame {
   position: relative;
-  padding: 12px;
-  border-radius: 16px;
+  padding: 8px;
+  border-radius: 12px;
   background:
     linear-gradient(135deg, #2d1b11 0%, #1d100a 48%, #28170e 100%);
   border: 1px solid rgba(218, 174, 78, 0.42);
@@ -2927,9 +2971,9 @@ a {
 .chess-bar {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 9px 12px;
-  border-radius: 14px;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
   background: rgba(16, 16, 20, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
@@ -2953,23 +2997,24 @@ a {
 .chess-turn-dot.is-w { background: #f5e6c8; }
 .chess-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 .chess-branches {
   display: inline-flex;
-  gap: 4px;
+  gap: 3px;
   margin-right: auto;
 }
 .chess-ctrl-btn {
-  padding: 5px 10px;
+  padding: 4px 7px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.06);
   color: var(--color-paper);
-  font: 500 9.5px/1 var(--font-mono);
-  letter-spacing: 0.08em;
+  font: 500 8.5px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
   transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 .chess-ctrl-btn:hover:not(:disabled) {
@@ -3703,9 +3748,9 @@ a {
 
   .footer-layout {
     grid-template-columns: 1fr;
-    gap: 14px;
-    padding-top: calc(var(--bar-height) + env(safe-area-inset-top) + 12px);
-    padding-bottom: 10px;
+    gap: 8px;
+    padding-top: calc(var(--bar-height) + env(safe-area-inset-top) + 6px);
+    padding-bottom: 6px;
     align-content: start;
   }
   .footer-inner { margin-top: 0; }
@@ -3718,11 +3763,12 @@ a {
   .footer-social-grid { max-width: 100%; padding: 8px; gap: 5px; }
   .footer-pill { padding: 5px 9px; font-size: 9px; }
   .chess-hover-zone { display: none; }
-  /* On mobile (zero extra WebGL!), default to sleek CSS-3D perspective wood board resting cleanly on lower floor, unfolding flat on tap! */
+  /* On mobile (zero extra WebGL!), default to sleek CSS-3D perspective wood board resting cleanly on lower floor, unfolding flat in-place on tap without blocking anything! */
   .footer-chess-slot {
     position: relative;
     left: auto;
-    top: auto;
+    right: auto;
+    bottom: auto;
     opacity: 1;
     pointer-events: auto;
     display: flex;
@@ -3737,30 +3783,37 @@ a {
   .footer-chess-slot .chess-story {
     display: none;
   }
-  .layer--footer.is-chess-open {
-    z-index: 98;
-  }
   .footer-chess-slot.is-open {
-    position: fixed;
-    left: 50%;
-    top: 52%;
-    margin-top: 0;
-    z-index: 98;
-    transform: translate(-50%, -50%) perspective(900px) rotateX(0deg) rotateZ(0deg) scale(1);
+    position: relative;
+    left: auto;
+    top: auto;
+    margin-top: 2px;
+    z-index: 6;
+    transform: perspective(900px) rotateX(0deg) rotateZ(0deg) scale(1);
   }
   .footer-chess-slot.is-open .chess-prompt-bar,
-  .footer-chess-slot.is-open .chess-bar,
-  .footer-chess-slot.is-open .chess-story {
+  .footer-chess-slot.is-open .chess-bar {
     display: flex;
   }
   .footer-chess-slot.is-open .chess-story {
     display: block;
+    position: static;
+    width: auto;
+    padding: 6px 8px;
   }
-  .chess-card { width: min(92vw, 356px); gap: 8px; padding: 9px; }
-  .chess-frame { padding: 8px; border-radius: 14px; }
-  .chess-bar { padding: 7px 10px; gap: 6px; }
-  .chess-prompt-txt { font-size: 10px; }
-  .chess-ctrl-btn { padding: 5px 8px; font-size: 9px; }
+  .chess-card { width: min(88vw, 316px); min-width: 0; gap: 5px; padding: 7px; border-radius: 14px; }
+  .footer-chess-slot.is-open .chess-card { width: min(74vw, 256px); }
+  .footer-chess-slot.is-open .chess-card.has-story { width: min(92vw, 342px); gap: 4px; padding: 6px 8px; }
+  .footer-chess-slot.is-open .chess-card.has-story .chess-frame { width: min(50vw, 186px); margin: 0 auto; padding: 4px; }
+  .footer-chess-slot.is-open .chess-card.has-story .chess-prompt-txt { font-size: 8.6px; }
+  .footer-chess-slot.is-open .chess-card.has-story .chess-story { padding: 5px 7px; }
+  .footer-chess-slot.is-open .chess-card.has-story .chess-story__body { font-size: 8.6px; line-height: 1.28; }
+  .chess-frame { padding: 6px; border-radius: 11px; }
+  .chess-bar { padding: 4px 6px; gap: 4px; }
+  .chess-prompt-txt { font-size: 9.2px; }
+  .chess-story__title { font-size: 8.4px; margin-bottom: 2px; }
+  .chess-story__body { font-size: 8.8px; line-height: 1.3; }
+  .chess-ctrl-btn { padding: 3.5px 6px; font-size: 8px; letter-spacing: 0.04em; }
   .footer-bottom {
     flex-direction: row;
     flex-wrap: wrap;

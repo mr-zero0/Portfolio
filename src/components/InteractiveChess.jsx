@@ -294,7 +294,7 @@ export default function InteractiveChess({ onClose }) {
   const showBranches = moveKeys[0] === 'c3-g3' && moveKeys.length <= 2;
 
   return (
-    <div className={`chess-card ${wrongFlash ? 'is-wrong' : ''}`}>
+    <div className={`chess-card ${wrongFlash ? 'is-wrong' : ''} ${solvedStory ? 'has-story' : ''}`}>
       <div className="chess-prompt-bar">
         <span className="chess-prompt-txt">
           <i className={`chess-turn-dot ${game.turn === 'b' ? 'is-b' : 'is-w'}`} />
