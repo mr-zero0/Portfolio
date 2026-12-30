@@ -14,7 +14,7 @@ export const SECTIONS = [
   { id: 'faq',        len: 1800 }, // 6 Q&As with skateboard flyover
   { id: 'artboard',   len: 1550 }, // 8 frames strip + SKATEBOARD · 3D LAYER box
   { id: 'contact',    len: 1500 }, // Golden-hour cobblestone world finale
-  { id: 'footer',     len: 950  }, // Upright leaning skateboard + email
+  { id: 'footer',     len: 1450 }, // Interactive heirloom chessboard + email
 ];
 
 export function buildTimeline(scale = 1) {
@@ -52,7 +52,7 @@ export function segRange(scrollY, start, end) {
 }
 
 export function getTimelineScale(viewportWidth) {
-  if (viewportWidth < 810) return 0.78;
+  if (viewportWidth < 810) return 0.62;
   return 1;
 }
 

@@ -845,7 +845,10 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
       const pFaqMid   = segProgress(smoothScroll, m.faq);
       const pArt      = smoothstep(m.artboard.start - 320, m.artboard.start + 260, smoothScroll);
       const pWorld    = smoothstep(m.contact.start - 300, m.contact.start + 260, smoothScroll);
-      const pFooter   = smoothstep(m.footer.start - 420, m.footer.end - height - 20, smoothScroll);
+      const maxBoardScroll = Math.max(0, tl.totalScroll - height);
+      const ftStartB = Math.max(0, Math.min(m.footer.start - 260, maxBoardScroll - 460));
+      const ftEndB = Math.max(ftStartB + 220, maxBoardScroll - 24);
+      const pFooter   = smoothstep(ftStartB, ftEndB, smoothScroll);
 
       const isMobile = width < 810;
       const baseScale = isMobile ? 0.68 : clamp(width / 1440, 0.8, 1.12);
@@ -1140,7 +1143,15 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
       accentFill.intensity = lerp(0.65, 2.2, pWorld);
       keyLight.color.setHex(pWorld > 0.5 ? 0xffdfb0 : 0xfff1d6);
 
-      renderer.render(scene, camera);
+      const pFooterFade = smoothstep(0.02, 0.34, pFooter);
+      if (canvasRef.current) {
+        canvasRef.current.style.opacity = String(1 - pFooterFade);
+        canvasRef.current.style.visibility = pFooterFade >= 0.99 ? 'hidden' : 'visible';
+      }
+      // Pause heavy GPU draw when Footer's interactive chessboard owns the viewport
+      if (pFooterFade < 0.995) {
+        renderer.render(scene, camera);
+      }
     };
 
     rafId = requestAnimationFrame(render);

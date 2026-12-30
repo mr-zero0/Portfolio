@@ -170,6 +170,10 @@ export default function CobblestoneWorld({ active }) {
   const ref = useRef(null);
 
   useEffect(() => {
+    // Only allocate WebGL during Contact on desktop; mobile uses zero-VRAM CSS twilight sunset
+    if (!active) return undefined;
+    const isSmall = window.innerWidth < 810 || window.matchMedia?.('(pointer: coarse)').matches;
+    if (isSmall) return undefined;
     const canvas = ref.current;
     if (!canvas) return undefined;
 
@@ -180,8 +184,7 @@ export default function CobblestoneWorld({ active }) {
       return undefined;
     }
 
-    const isSmall = window.innerWidth < 640 || window.matchMedia?.('(pointer: coarse)').matches;
-    const dpr = Math.min(window.devicePixelRatio || 1, isSmall ? 1.2 : 1.75);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.65);
     renderer.setPixelRatio(dpr);
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -346,6 +349,13 @@ export default function CobblestoneWorld({ active }) {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
+      scene.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
+          else obj.material.dispose();
+        }
+      });
       map.dispose();
       bumpMap.dispose();
       roughnessMap.dispose();
@@ -358,5 +368,15 @@ export default function CobblestoneWorld({ active }) {
     };
   }, [active]);
 
+  const isSmallStatic = typeof window !== 'undefined' && (window.innerWidth < 810 || window.matchMedia?.('(pointer: coarse)').matches);
+  if (isSmallStatic) {
+    return (
+      <div className="cobble-css" aria-hidden="true">
+        <div className="cobble-css__sky" />
+        <div className="cobble-css__sun" />
+        <div className="cobble-css__road" />
+      </div>
+    );
+  }
   return <canvas ref={ref} className="world-canvas" aria-hidden="true" />;
 }

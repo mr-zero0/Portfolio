@@ -28,7 +28,7 @@ import MaskedPhone from './components/MaskedPhone';
 import ExperienceSection, { FLAT_EXPERIENCE } from './components/ExperienceSection';
 import SkateboardStage from './components/SkateboardStage';
 import CobblestoneWorld from './components/CobblestoneWorld';
-import ChessBackdrop from './components/ChessBackdrop';
+import InteractiveChess from './components/InteractiveChess';
 import PosterArt from './components/PosterArt';
 import ContactDrawer from './components/ContactDrawer';
 import ProjectModal from './components/ProjectModal';
@@ -109,7 +109,6 @@ export default function App() {
   const [isFooter, setIsFooter] = useState(false);
   const [boardGrabbed, setBoardGrabbed] = useState(false);
   const [worldActive, setWorldActive] = useState(false);
-  const [footerActive, setFooterActive] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
   const [vp, setVp] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1440,
@@ -291,8 +290,9 @@ export default function App() {
     let lastWorkIdx = 0;
     let lastLight = false;
     let lastFooter = false;
-    let lastFooterMount = false;
     let lastWorld = false;
+    let lastWorkMetaKey = '';
+    const isTouchLike = window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 810;
 
     const frame = (now) => {
       raf = requestAnimationFrame(frame);
@@ -303,7 +303,7 @@ export default function App() {
       const m = tl.map;
       const rawSy = window.scrollY;
 
-      const snap = Math.abs(rawSy - smoothSy) > 2200;
+      const snap = isTouchLike || Math.abs(rawSy - smoothSy) > 2200;
       smoothSy = snap ? rawSy : smoothSy + (rawSy - smoothSy) * (1 - Math.exp(-dt * 9.5));
       const sy = smoothSy;
 
@@ -412,7 +412,9 @@ export default function App() {
 
       if (workMetaRef.current) {
         const active = activeList[nearestIdx];
-        if (active) {
+        const nextKey = active ? `${active.num}-${active.category}-${active.year}` : '';
+        if (active && nextKey !== lastWorkMetaKey) {
+          lastWorkMetaKey = nextKey;
           workMetaRef.current.innerHTML = `<span class="acc">(${active.num})</span> ${active.category} — ${active.year}`;
         }
       }
@@ -477,8 +479,8 @@ export default function App() {
       }
 
       // 08 ARTBOARD INSPECTOR
-      const abIn = smoothstep(m.artboard.start - 260, m.artboard.start + 220, sy);
-      const abOut = smoothstep(m.artboard.end - 220, m.artboard.end + 200, sy);
+      const abIn = smoothstep(m.artboard.start - 260, m.artboard.start + 180, sy);
+      const abOut = smoothstep(m.artboard.end - 320, m.artboard.end - 60, sy);
       const abVis = abIn * (1 - abOut);
       if (artboardLayerRef.current) {
         artboardLayerRef.current.style.opacity = String(abVis);
@@ -490,8 +492,13 @@ export default function App() {
       }
 
       // 09 CONTACT — Cobblestone world finale
-      const cIn = smoothstep(m.contact.start - 180, m.contact.start + 200, sy);
-      const cOut = smoothstep(m.contact.end - 500, m.contact.end - 110, sy);
+      const maxScroll = Math.max(0, tl.totalScroll - h);
+      const ftStart = Math.max(0, Math.min(m.footer.start - 180, maxScroll - 420));
+      const ftEnd = Math.max(ftStart + 220, maxScroll - 16);
+      const ftIn = smoothstep(ftStart, ftEnd, sy);
+
+      const cIn = smoothstep(m.contact.start - 40, m.contact.start + 220, sy);
+      const cOut = smoothstep(ftStart - 160, ftStart + 120, sy);
       const cVis = cIn * (1 - cOut);
       if (contactLayerRef.current) {
         contactLayerRef.current.style.opacity = String(cVis);
@@ -506,7 +513,6 @@ export default function App() {
       }
 
       // 10 FOOTER
-      const ftIn = smoothstep(m.footer.start - 180, m.footer.end - h - 20, sy);
       if (footerLayerRef.current) {
         footerLayerRef.current.style.opacity = String(ftIn);
         footerLayerRef.current.style.visibility = ftIn > 0.004 ? 'visible' : 'hidden';
@@ -516,11 +522,6 @@ export default function App() {
       if (nextFooter !== lastFooter) {
         lastFooter = nextFooter;
         setIsFooter(nextFooter);
-      }
-      const needFooter = ftIn > 0.01;
-      if (needFooter !== lastFooterMount) {
-        lastFooterMount = needFooter;
-        setFooterActive(needFooter);
       }
     };
 
@@ -584,16 +585,18 @@ export default function App() {
             <div className="stage-bg__vignette" />
           </div>
 
-          <div className="grain-layer" aria-hidden="true">
-            <Noise
-              opacity={isSmallScreen ? 0.032 : 0.045}
-              size={1}
-              fps={isSmallScreen ? 8 : 16}
-              blendMode="overlay"
-              contrast={0.62}
-              colored={false}
-            />
-          </div>
+          {!isSmallScreen && (
+            <div className="grain-layer" aria-hidden="true">
+              <Noise
+                opacity={0.042}
+                size={1}
+                fps={14}
+                blendMode="overlay"
+                contrast={0.62}
+                colored={false}
+              />
+            </div>
+          )}
 
           {/* 01 HERO — Editorial staggered opening + refined studio portrait */}
           <section ref={heroLayerRef} className={`layer layer--hero ${rideReady ? 'is-ready' : ''} ${heroShock ? 'is-shock' : ''}`}>
@@ -1241,65 +1244,69 @@ export default function App() {
             </Glass>
           </section>
 
-          {/* 10 FOOTER — Cinematic Architectural Gallery Corner */}
+          {/* 10 FOOTER — Contact Info + Interactive Heirloom 2D Chessboard */}
           <section ref={footerLayerRef} className="layer layer--footer" style={{ opacity: 0, visibility: 'hidden' }}>
             <div className="footer-scene" aria-hidden="true">
               <div className="footer-scene__glow-left" />
               <div className="footer-scene__spot" />
               <div className="footer-scene__floor" />
             </div>
-            <ChessBackdrop active={footerActive} />
-            <div className="footer-chess-scrim" aria-hidden="true" />
-            <div className="footer-inner">
-              <div className="mono-dim">SESSION’S OVER</div>
-              <button
-                type="button"
-                className="footer-email"
-                onClick={copyFooterEmail}
-                onPointerEnter={() => {
-                  scrambleText(footerMailTxtRef.current, { text: PROFILE.email });
-                  animateArrow(footerMailArrowRef.current, '↗');
-                }}
-                onPointerLeave={() => resetArrow(footerMailArrowRef.current)}
-              >
-                <span ref={footerMailTxtRef}>{emailCopied ? 'copied to clipboard' : PROFILE.email}</span>
-                {emailCopied ? <Check size={34} className="acc" /> : <span ref={footerMailArrowRef} className="sk-arrow footer-email__arr">↗</span>}
-              </button>
+            <div className="footer-layout">
+              <div className="footer-inner">
+                <div className="mono-dim">SESSION’S OVER</div>
+                <button
+                  type="button"
+                  className="footer-email"
+                  onClick={copyFooterEmail}
+                  onPointerEnter={() => {
+                    scrambleText(footerMailTxtRef.current, { text: PROFILE.email });
+                    animateArrow(footerMailArrowRef.current, '↗');
+                  }}
+                  onPointerLeave={() => resetArrow(footerMailArrowRef.current)}
+                >
+                  <span ref={footerMailTxtRef}>{emailCopied ? 'copied to clipboard' : PROFILE.email}</span>
+                  {emailCopied ? <Check size={34} className="acc" /> : <span ref={footerMailArrowRef} className="sk-arrow footer-email__arr">↗</span>}
+                </button>
 
-              <div className="footer-cols">
-                <div className="footer-col">
-                  <div className="mono-dim footer-col__hd">MENU</div>
-                  {[
-                    ['EXPERIENCE', 'experience'],
-                    ['PROJECTS', 'work'],
-                    ['SKILLS', 'stack'],
-                    ['EDUCATION', 'about'],
-                    ['FAQ', 'faq'],
-                    ['CONTACT', 'contact'],
-                  ].map(([lbl, id]) => (
-                    <button key={id} type="button" className="footer-link" onClick={() => jumpTo(id)}>
-                      {lbl}
-                    </button>
-                  ))}
+                <div className="footer-cols">
+                  <div className="footer-col">
+                    <div className="mono-dim footer-col__hd">MENU</div>
+                    {[
+                      ['EXPERIENCE', 'experience'],
+                      ['PROJECTS', 'work'],
+                      ['SKILLS', 'stack'],
+                      ['EDUCATION', 'about'],
+                      ['FAQ', 'faq'],
+                      ['CONTACT', 'contact'],
+                    ].map(([lbl, id]) => (
+                      <button key={id} type="button" className="footer-link" onClick={() => jumpTo(id)}>
+                        {lbl}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="footer-col">
+                    <div className="mono-dim footer-col__hd">ELSEWHERE</div>
+                    <Glass as="div" tone="dark" material="frosted" look={{ blur: 1.0, opacity: 0.48, rim: 1.2 }} className="footer-social-grid">
+                      <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="footer-pill">
+                        <LinkedInIcon size={13} /><span>LINKEDIN · MRZERO0</span><ArrowUpRight size={11} />
+                      </a>
+                      <a href={PROFILE.github} target="_blank" rel="noreferrer" className="footer-pill">
+                        <GitHubIcon size={13} /><span>GITHUB · MR-ZERO0</span><ArrowUpRight size={11} />
+                      </a>
+                      <a href={PROFILE.hackerearth} target="_blank" rel="noreferrer" className="footer-pill">
+                        <HackerEarthIcon size={13} /><span>HACKEREARTH</span><ArrowUpRight size={11} />
+                      </a>
+                      <MaskedPhone phone={PROFILE.phone} tone="dark" className="footer-pill" />
+                      <a href={PROFILE.resume} target="_blank" rel="noreferrer" className="footer-pill footer-pill--acc">
+                        <FileText size={13} /><span>RÉSUMÉ PDF</span><ArrowUpRight size={11} />
+                      </a>
+                    </Glass>
+                  </div>
                 </div>
-                <div className="footer-col">
-                  <div className="mono-dim footer-col__hd">ELSEWHERE</div>
-                  <Glass as="div" tone="dark" material="frosted" look={{ blur: 1.0, opacity: 0.48, rim: 1.2 }} className="footer-social-grid">
-                    <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="footer-pill">
-                      <LinkedInIcon size={13} /><span>LINKEDIN · MRZERO0</span><ArrowUpRight size={11} />
-                    </a>
-                    <a href={PROFILE.github} target="_blank" rel="noreferrer" className="footer-pill">
-                      <GitHubIcon size={13} /><span>GITHUB · MR-ZERO0</span><ArrowUpRight size={11} />
-                    </a>
-                    <a href={PROFILE.hackerearth} target="_blank" rel="noreferrer" className="footer-pill">
-                      <HackerEarthIcon size={13} /><span>HACKEREARTH</span><ArrowUpRight size={11} />
-                    </a>
-                    <MaskedPhone phone={PROFILE.phone} tone="dark" className="footer-pill" />
-                    <a href={PROFILE.resume} target="_blank" rel="noreferrer" className="footer-pill footer-pill--acc">
-                      <FileText size={13} /><span>RÉSUMÉ PDF</span><ArrowUpRight size={11} />
-                    </a>
-                  </Glass>
-                </div>
+              </div>
+
+              <div className="footer-chess-slot">
+                <InteractiveChess />
               </div>
             </div>
 
