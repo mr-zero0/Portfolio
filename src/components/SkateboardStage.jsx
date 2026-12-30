@@ -550,11 +550,11 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
     const { pivotGroup: board, wheels, ledMats, textures } = buildSkateboardModel();
     stageGroup.add(board);
 
-    // Deck-mounted anchor right above flat grip center (y = 0.302) for our valid 3x3 Rubik's Cube
-    const cubeSize = 0.54;
+    // Deck-mounted anchor right above flat grip center (y = 0.304) for our valid 3x3 Rubik's Cube
+    const cubeSize = 0.46; // 15% smaller than 0.54
     const deckTopY = 0.304;
     const cubeDeckAnchor = new THREE.Object3D();
-    cubeDeckAnchor.position.set(0, deckTopY + cubeSize * 0.5 + 0.13, 0);
+    cubeDeckAnchor.position.set(0, deckTopY + cubeSize * 0.5 + 0.115, 0);
     board.add(cubeDeckAnchor);
 
     // Soft oval contact shadow on the grip tape beneath the cube
@@ -564,7 +564,7 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
       opacity: 0.46,
       depthWrite: false,
     });
-    const cubeDeckShadow = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.56), cubeShadowMat);
+    const cubeDeckShadow = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.48), cubeShadowMat);
     cubeDeckShadow.rotation.x = -Math.PI / 2;
     cubeDeckShadow.position.set(0, deckTopY + 0.006, 0);
     board.add(cubeDeckShadow);
@@ -574,12 +574,18 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
     const cubeWorldRig = new THREE.Group();
     cubeWorldRig.add(rubik.cubeRoot);
     scene.add(cubeWorldRig);
+    const raycaster = new THREE.Raycaster();
+    const ndcPointer = new THREE.Vector2();
     const tmpDeckPos = new THREE.Vector3();
     const tmpDeckQuat = new THREE.Quaternion();
     const tmpCubeFootPos = new THREE.Vector3();
     const tmpCubeFootQuat = new THREE.Quaternion();
     const tmpCubeLocalSpin = new THREE.Quaternion();
     const tmpCubeSpinEuler = new THREE.Euler();
+    const tmpUserDeltaQ = new THREE.Quaternion();
+    const worldX = new THREE.Vector3(1, 0, 0);
+    const worldY = new THREE.Vector3(0, 1, 0);
+    const userCubeQuat = new THREE.Quaternion();
 
     // Dynamic under-truck PointLights casting warm wheel LED glow onto the road/floor as you scroll
     const frontWheelLight = new THREE.PointLight(0xffb824, 0.35, 4.6, 2);
@@ -636,11 +642,32 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
     let pointerX = 0;
     let pointerY = 0;
     let dragging = false;
+    let draggingCube = false;
+    let hoveringCube = false;
+    let cubeLastPtr = { x: 0, y: 0 };
+    let cubeDragStart = { x: 0, y: 0 };
+    let cubeVelX = 0; // pitch speed (rad/s)
+    let cubeVelY = 0; // yaw speed (rad/s)
+    let cubeHopStart = -1;
     let dragStart = { x: 0, y: 0, t: 0 };
     let dragOffset = { x: 0, y: 0 };
     let reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let introRide = 0;
     let lastTime = performance.now();
+
+    const triggerCubeHop = () => {
+      cubeHopStart = performance.now();
+      cubeVelY += (Math.random() > 0.4 ? 1 : -1) * 5.2;
+      cubeVelX += 1.4;
+    };
+
+    const hitTestCube = (clientX, clientY) => {
+      ndcPointer.x = (clientX / Math.max(1, width)) * 2 - 1;
+      ndcPointer.y = 1 - (clientY / Math.max(1, height)) * 2;
+      raycaster.setFromCamera(ndcPointer, camera);
+      const hits = raycaster.intersectObject(cubeWorldRig, true);
+      return hits.length > 0;
+    };
 
     const triggerTrick = (preferredKey) => {
       const spec = preferredKey
@@ -663,13 +690,47 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
     const onPointerMove = (e) => {
       pointerX = (e.clientX / Math.max(1, width)) * 2 - 1;
       pointerY = (e.clientY / Math.max(1, height)) * 2 - 1;
+      if (draggingCube) {
+        const dx = e.clientX - cubeLastPtr.x;
+        const dy = e.clientY - cubeLastPtr.y;
+        cubeLastPtr = { x: e.clientX, y: e.clientY };
+        const ry = dx * 0.014;
+        const rx = dy * 0.014;
+        tmpUserDeltaQ.setFromAxisAngle(worldY, ry);
+        userCubeQuat.premultiply(tmpUserDeltaQ);
+        tmpUserDeltaQ.setFromAxisAngle(worldX, rx);
+        userCubeQuat.premultiply(tmpUserDeltaQ);
+        userCubeQuat.normalize();
+        cubeVelY = ry * 36;
+        cubeVelX = rx * 36;
+        return;
+      }
       if (dragging) {
         dragOffset.x = clamp((e.clientX - dragStart.x) / 140, -1, 1);
         dragOffset.y = clamp((dragStart.y - e.clientY) / 140, -1, 1);
+        return;
+      }
+      const blocked = e.target?.closest?.('.pmodal, .drawer.is-open');
+      const over = !blocked && hitTestCube(e.clientX, e.clientY);
+      if (over !== hoveringCube) {
+        hoveringCube = over;
+        document.body.style.cursor = over ? 'grab' : '';
       }
     };
 
     const onPointerDown = (e) => {
+      if (e.target?.closest?.('.pmodal, .drawer.is-open, a, button, input, textarea')) return;
+      // Check Rubik's Cube FIRST using exact 3D raycasting so dragging the cube never grabs the board!
+      if (hitTestCube(e.clientX, e.clientY)) {
+        draggingCube = true;
+        cubeLastPtr = { x: e.clientX, y: e.clientY };
+        cubeDragStart = { x: e.clientX, y: e.clientY };
+        cubeVelX = 0;
+        cubeVelY = 0;
+        document.body.style.cursor = 'grabbing';
+        onGrabRef.current?.(true);
+        return;
+      }
       // Hit test rough board area so grabbing feels super natural without blocking links
       const dx = (e.clientX / width) * 2 - 1;
       const dy = 1 - (e.clientY / height) * 2;
@@ -685,6 +746,16 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
     };
 
     const onPointerUp = (e) => {
+      if (draggingCube) {
+        draggingCube = false;
+        onGrabRef.current?.(false);
+        document.body.style.cursor = hoveringCube ? 'grab' : '';
+        const moved = Math.hypot(e.clientX - cubeDragStart.x, e.clientY - cubeDragStart.y);
+        if (moved < 10) {
+          triggerCubeHop();
+        }
+        return;
+      }
       if (!dragging) return;
       dragging = false;
       onGrabRef.current?.(false);
@@ -704,6 +775,13 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
       dragOffset.y = 0;
     };
 
+    // Expose safe debug hooks
+    window.__cubeState = () => ({
+      quat: userCubeQuat.toArray().map((n) => Number(n.toFixed(3))),
+      velY: Number(cubeVelY.toFixed(2)),
+    });
+    window.__cubeClick = triggerCubeHop;
+
     const onResize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
@@ -715,6 +793,7 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('pointerup', onPointerUp, { passive: true });
+    window.addEventListener('pointercancel', onPointerUp, { passive: true });
     window.addEventListener('resize', onResize);
 
     // Expose safe debug hook
@@ -971,12 +1050,37 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
       const cubeProg = clamp(smoothScroll / solveSpan, 0, 1);
       rubik.setProgress(cubeProg);
 
+      // Apply inertia from user drag/click spin on the Rubik's Cube
+      if (!draggingCube && (Math.abs(cubeVelX) > 0.004 || Math.abs(cubeVelY) > 0.004)) {
+        tmpUserDeltaQ.setFromAxisAngle(worldY, cubeVelY * dt);
+        userCubeQuat.premultiply(tmpUserDeltaQ);
+        tmpUserDeltaQ.setFromAxisAngle(worldX, cubeVelX * dt);
+        userCubeQuat.premultiply(tmpUserDeltaQ);
+        userCubeQuat.normalize();
+        const damp = Math.exp(-dt * 2.8);
+        cubeVelX *= damp;
+        cubeVelY *= damp;
+      }
+
+      // Click hop arc for playful tactile feel
+      let cubeHopY = 0;
+      if (cubeHopStart >= 0) {
+        const hu = (now - cubeHopStart) / 560;
+        if (hu >= 1) {
+          cubeHopStart = -1;
+        } else {
+          cubeHopY = Math.sin(hu * Math.PI) * 0.42;
+        }
+      }
+
       // Keep cube riding & tilting cleanly right on top of the skateboard deck, then
       // glide into the spotlight pool beside the upright leaning skateboard on Footer!
-      const cubeHover = reducedMotion ? 0 : Math.sin(now * 0.0024) * 0.03;
-      cubeDeckAnchor.position.y = deckTopY + cubeSize * 0.5 + 0.13 + cubeHover;
+      const cubeHover = reducedMotion ? 0 : Math.sin(now * 0.0024) * 0.025;
+      cubeDeckAnchor.position.y = deckTopY + cubeSize * 0.5 + 0.115 + cubeHover + cubeHopY;
       cubeDeckShadow.visible = pFooter < 0.72;
-      cubeShadowMat.opacity = 0.44 * (1 - pFooter);
+      cubeShadowMat.opacity = 0.44 * (1 - pFooter) * clamp(1 - cubeHopY * 1.1, 0.25, 1);
+      const cs = 1 + cubeHopY * 0.4;
+      cubeDeckShadow.scale.set(cs, cs, 1);
 
       board.updateWorldMatrix(true, true);
       cubeDeckAnchor.getWorldPosition(tmpDeckPos);
@@ -989,8 +1093,8 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
 
       // Footer showcase position beside the upright leaning birch skateboard
       tmpCubeFootPos.set(
-        isMobile ? -0.58 : 1.48,
-        isMobile ? -1.42 : -1.04 + cubeHover * 0.85,
+        isMobile ? -0.56 : 1.5,
+        isMobile ? -1.42 : -1.04 + cubeHover * 0.8 + cubeHopY * 0.7,
         isMobile ? 0.28 : 0.42
       );
       tmpCubeSpinEuler.set(
@@ -1002,8 +1106,10 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
 
       cubeWorldRig.position.copy(tmpDeckPos).lerp(tmpCubeFootPos, pFooter);
       cubeWorldRig.quaternion.copy(tmpDeckQuat).slerp(tmpCubeFootQuat, pFooter);
+      // Apply interactive user rotation on top cleanly in world axes
+      cubeWorldRig.quaternion.premultiply(userCubeQuat);
       const rideCubeScale = scale;
-      const footCubeScale = baseScale * (isMobile ? 0.68 : 1.18);
+      const footCubeScale = baseScale * (isMobile ? 0.58 : 1.0);
       cubeWorldRig.scale.setScalar(lerp(rideCubeScale, footCubeScale, pFooter));
 
       // Spin all 4 wheels + reflections
@@ -1043,8 +1149,12 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
       window.removeEventListener('resize', onResize);
+      document.body.style.cursor = '';
       delete window.__boardTrigger;
+      delete window.__cubeState;
+      delete window.__cubeClick;
       textures.forEach((t) => t.dispose());
       refTex.forEach((t) => t.dispose());
       rubik.dispose();
