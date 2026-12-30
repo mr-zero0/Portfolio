@@ -2,24 +2,36 @@ import React from 'react';
 import {
   siBitbucket,
   siBootstrap,
+  siCloudflarepages,
   siConfluence,
+  siCss,
   siDeutschebank,
   siDocker,
   siDotnet,
+  siFastapi,
   siFlask,
   siGit,
   siGithub,
   siGo,
   siHcl,
+  siHtml5,
   siHuggingface,
+  siJavascript,
   siJira,
   siLangchain,
+  siNodedotjs,
   siOpenjdk,
+  siPytest,
   siPython,
   siReact,
   siSqlite,
+  siSupabase,
+  siThreedotjs,
+  siTypescript,
+  siVercel,
+  siWebgl,
 } from 'simple-icons';
-import { Award, Brain, Cpu, Database, GitBranch, Layers, Sparkles, Terminal, Workflow } from 'lucide-react';
+import { Award, Brain, Cpu, Database, Gamepad2, GitBranch, Globe, Layers, Radio, Sparkles, Terminal, Workflow } from 'lucide-react';
 
 function SiMark({ icon, size = 14, color, className = '' }) {
   if (!icon) return null;
@@ -122,6 +134,21 @@ export function TechLogo({ name, size = 14, tone = 'dark' }) {
   const isLight = tone === 'light';
 
   if (key.includes('python')) return <SiMark icon={siPython} size={size} color={isLight ? '#2b5b84' : '#5aa0df'} />;
+  if (key.includes('typescript')) return <SiMark icon={siTypescript} size={size} color={isLight ? '#235a97' : '#60a5fa'} />;
+  if (key.includes('javascript')) return <SiMark icon={siJavascript} size={size} color={isLight ? '#b45309' : '#facc15'} />;
+  if (key.includes('three') || key.includes('r3f')) return <SiMark icon={siThreedotjs} size={size} color={isLight ? '#0c0c0b' : '#edece7'} />;
+  if (key.includes('webgl')) return <SiMark icon={siWebgl} size={size} color={isLight ? '#990000' : '#ff6b6b'} />;
+  if (key.includes('fastapi')) return <SiMark icon={siFastapi} size={size} color={isLight ? '#00796b' : '#2dd4bf'} />;
+  if (key.includes('node')) return <SiMark icon={siNodedotjs} size={size} color={isLight ? '#2e7d32' : '#4ade80'} />;
+  if (key.includes('supabase')) return <SiMark icon={siSupabase} size={size} color={isLight ? '#15803d' : '#3ecf8e'} />;
+  if (key.includes('cloudflare')) return <SiMark icon={siCloudflarepages} size={size} color={isLight ? '#ea580c' : '#fb923c'} />;
+  if (key.includes('vercel')) return <SiMark icon={siVercel} size={size} color={isLight ? '#0c0c0b' : '#edece7'} />;
+  if (key.includes('html')) return <SiMark icon={siHtml5} size={size} color="#E34F26" />;
+  if (key.includes('css')) return <SiMark icon={siCss} size={size} color="#38bdf8" />;
+  if (key.includes('pytest')) return <SiMark icon={siPytest} size={size} color="#0A9EDC" />;
+  if (key.includes('websocket')) return <Radio size={size} style={{ color: isLight ? '#b45309' : '#ffba19' }} />;
+  if (key.includes('stockfish') || key.includes('pygame') || key.includes('chess')) return <Gamepad2 size={size} style={{ color: isLight ? '#6d28d9' : '#c084fc' }} />;
+  if (key.includes('nasa') || key.includes('ephemer')) return <Globe size={size} style={{ color: isLight ? '#1d4ed8' : '#60a5fa' }} />;
   if (key.includes('c#')) {
     return (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className="brand-logo" aria-hidden="true">

@@ -149,6 +149,107 @@ export default function PosterArt({ item, compact = false }) {
             <text x="590" y="350" fill="#edece7" fontFamily="Clash Grotesk, sans-serif" fontSize="34" fontWeight="500">React</text>
           </svg>
         );
+      case 'cosmos':
+        return (
+          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" className="poster-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id={`g-${item.id}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#04060f" />
+                <stop offset="55%" stopColor="#0b1933" />
+                <stop offset="100%" stopColor={c1} />
+              </linearGradient>
+              <radialGradient id={`sun-${item.id}`} cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#ffefba" />
+                <stop offset="40%" stopColor="#38bdf8" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="800" height="500" fill={`url(#g-${item.id})`} />
+            {/* Starfield */}
+            {[[88,92,1.6],[154,188,1.1],[220,76,1.3],[310,142,0.9],[470,68,1.7],[590,118,1.2],[712,92,1.5],[680,260,1.1],[120,330,1.2],[275,380,1],[622,388,1.4]].map(([x,y,r],i) => (
+              <circle key={i} cx={x} cy={y} r={r} fill="#edece7" opacity={0.45 + (i % 3) * 0.2} />
+            ))}
+            {/* Orbital ellipses */}
+            <ellipse cx="420" cy="260" rx="280" ry="120" transform="rotate(-12 420 260)" fill="none" stroke="rgba(56,189,248,0.28)" strokeWidth="1.2" strokeDasharray="4 6" />
+            <ellipse cx="420" cy="260" rx="170" ry="70" transform="rotate(-12 420 260)" fill="none" stroke="rgba(255,186,25,0.34)" strokeWidth="1.2" />
+            {/* Distant Pale Blue Dot + telescope reticle */}
+            <circle cx="576" cy="212" r="56" fill={`url(#sun-${item.id})`} />
+            <circle cx="576" cy="212" r="10" fill="#60a5fa" />
+            <circle cx="576" cy="212" r="28" fill="none" stroke="#ffba19" strokeWidth="1.4" strokeDasharray="6 6" />
+            <line x1="576" y1="170" x2="576" y2="184" stroke="#ffba19" strokeWidth="1.4" />
+            <line x1="576" y1="240" x2="576" y2="254" stroke="#ffba19" strokeWidth="1.4" />
+            {/* Foreground rust planet horizon (Mars vantage) */}
+            <circle cx="195" cy="480" r="225" fill="#7c2d12" opacity="0.88" />
+            <circle cx="195" cy="480" r="225" fill="none" stroke="#fb923c" strokeOpacity="0.45" strokeWidth="2" />
+            {/* Light-time ray */}
+            <line x1="255" y1="292" x2="548" y2="218" stroke="#ffba19" strokeWidth="1.4" strokeDasharray="5 5" opacity="0.7" />
+            <text x="392" y="242" fill="#ffba19" fontFamily="DM Mono, monospace" fontSize="10" letterSpacing="0.08em">LIGHT-TIME · NASA DATA</text>
+          </svg>
+        );
+      case 'lens':
+        return (
+          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" className="poster-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id={`g-${item.id}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#120b1c" />
+                <stop offset="55%" stopColor="#2c1654" />
+                <stop offset="100%" stopColor="#1b140d" />
+              </linearGradient>
+              <linearGradient id={`ray-${item.id}`} x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#ffba19" stopOpacity="0.65" />
+                <stop offset="100%" stopColor="#ffba19" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <rect width="800" height="500" fill={`url(#g-${item.id})`} />
+            {/* Shadow-theatre optical lens & refracted tradition rays */}
+            <polygon points="390,250 790,110 790,168" fill={`url(#ray-${item.id})`} opacity="0.55" />
+            <polygon points="390,250 790,218 790,282" fill={`url(#ray-${item.id})`} opacity="0.72" />
+            <polygon points="390,250 790,332 790,390" fill={`url(#ray-${item.id})`} opacity="0.45" />
+            <line x1="0" y1="250" x2="340" y2="250" stroke="#edece7" strokeOpacity="0.72" strokeWidth="3" />
+            {/* Optical prism lens */}
+            <polygon points="340,140 448,250 340,360" fill="rgba(237,236,231,0.08)" stroke="#ffba19" strokeWidth="2.2" />
+            <circle cx="378" cy="250" r="18" fill="none" stroke="#ffba19" strokeWidth="1.6" />
+            <g fontFamily="DM Mono, monospace" fontSize="10" fill="#edece7" opacity="0.82" letterSpacing="0.08em">
+              <text x="530" y="138">GREEK · INDIAN</text>
+              <text x="530" y="254" fill="#ffba19">WEBGL2 SHADOW STAGE</text>
+              <text x="530" y="346">CHINESE · MODERN</text>
+            </g>
+            <text x="72" y="232" fill="#92918b" fontFamily="DM Mono, monospace" fontSize="10">TARKA + LENS</text>
+          </svg>
+        );
+      case 'cricket':
+        return (
+          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" className="poster-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id={`g-${item.id}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#040d0a" />
+                <stop offset="52%" stopColor="#0c291b" />
+                <stop offset="100%" stopColor="#14532d" />
+              </linearGradient>
+              <radialGradient id={`flood-${item.id}`} cx="50%" cy="22%" r="55%">
+                <stop offset="0%" stopColor="#ffba19" stopOpacity="0.28" />
+                <stop offset="100%" stopColor="#ffba19" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="800" height="500" fill={`url(#g-${item.id})`} />
+            <rect width="800" height="500" fill={`url(#flood-${item.id})`} />
+            {/* Stadium rank target rings */}
+            <circle cx="400" cy="255" r="175" fill="none" stroke="rgba(74,222,128,0.22)" strokeWidth="1.4" />
+            <circle cx="400" cy="255" r="118" fill="none" stroke="rgba(74,222,128,0.34)" strokeWidth="1.4" strokeDasharray="6 6" />
+            <circle cx="400" cy="255" r="56" fill="rgba(255,186,25,0.12)" stroke="#ffba19" strokeWidth="2" />
+            {/* Pitch strip */}
+            <rect x="378" y="138" width="44" height="234" rx="4" fill="rgba(214,195,152,0.14)" stroke="rgba(237,236,231,0.24)" />
+            <text x="400" y="264" textAnchor="middle" fill="#ffba19" fontFamily="Clash Grotesk, sans-serif" fontSize="30" fontWeight="600">#1</text>
+            {/* Cricket ball arc */}
+            <path d="M 140 330 Q 290 120 400 255" fill="none" stroke="#ffba19" strokeWidth="2.2" strokeDasharray="6 6" />
+            <circle cx="140" cy="330" r="11" fill="#dc2626" stroke="#edece7" strokeWidth="1.4" />
+            <g fontFamily="DM Mono, monospace" fontSize="10" fill="#86efac" opacity="0.85">
+              <text x="90" y="112">EASY · 171 PLAYERS</text>
+              <text x="530" y="112">HARD · 425 PLAYERS</text>
+              <text x="530" y="388" fill="#ffba19">DAILY MIDNIGHT IST</text>
+            </g>
+          </svg>
+        );
       case 'pulse':
         return (
           <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" className="poster-svg" aria-hidden="true">

@@ -7,6 +7,7 @@ import {
   PROFILE,
   SKILLS,
   WORK,
+  WORK_FILTERS,
 } from './data/portfolio';
 import {
   buildTimeline,
@@ -102,6 +103,7 @@ export default function App() {
   const [selectedWork, setSelectedWork] = useState(null);
   const [activeId, setActiveId] = useState('hero');
   const [activeExpIdx, setActiveExpIdx] = useState(0);
+  const [workFilter, setWorkFilter] = useState('all');
   const [activeWorkIdx, setActiveWorkIdx] = useState(0);
   const [lightMode, setLightMode] = useState(false);
   const [isFooter, setIsFooter] = useState(false);
@@ -140,6 +142,12 @@ export default function App() {
   const dragStateRef = useRef({ active: false, startX: 0, startClientY: 0, startY: 0, moved: 0, axis: null });
 
   const trailImages = useMemo(() => makeTrailImages(), []);
+  const filteredWork = useMemo(
+    () => (workFilter === 'all' ? WORK : WORK.filter((w) => w.group === workFilter)),
+    [workFilter]
+  );
+  const filteredWorkRef = useRef(filteredWork);
+  filteredWorkRef.current = filteredWork;
 
   useEffect(() => {
     const onResize = () => {
@@ -188,12 +196,45 @@ export default function App() {
   }, []);
 
   const jumpToWorkIndex = useCallback((idx) => {
-    const clamped = clamp(idx, 0, WORK.length - 1);
+    const list = filteredWorkRef.current;
+    const clamped = clamp(idx, 0, Math.max(0, list.length - 1));
+    setActiveWorkIdx(clamped);
     const seg = timelineRef.current.map.work;
+    if (list.length <= 1) {
+      window.scrollTo({ top: seg.start + 180, behavior: 'smooth' });
+      return;
+    }
     const span = seg.len - 200;
-    const y = seg.start + (clamped / (WORK.length - 1)) * span;
+    const y = seg.start + (clamped / (list.length - 1)) * span;
     window.scrollTo({ top: y, behavior: 'smooth' });
   }, []);
+
+  const handleWorkFilter = useCallback((nextFilter) => {
+    setWorkFilter(nextFilter);
+    setActiveWorkIdx(0);
+    workBgRefs.current = [];
+    posterRefs.current = [];
+    const seg = timelineRef.current.map.work;
+    window.scrollTo({ top: seg.start + 100, behavior: 'instant' });
+  }, []);
+
+  const modalIdx = selectedWork ? filteredWork.findIndex((w) => w.id === selectedWork.id) : -1;
+  const openModalPrev = useCallback(() => {
+    const list = filteredWorkRef.current;
+    if (!selectedWork || list.length <= 1) return;
+    const cur = list.findIndex((w) => w.id === selectedWork.id);
+    const nextIdx = (cur - 1 + list.length) % list.length;
+    setSelectedWork(list[nextIdx]);
+    setActiveWorkIdx(nextIdx);
+  }, [selectedWork]);
+  const openModalNext = useCallback(() => {
+    const list = filteredWorkRef.current;
+    if (!selectedWork || list.length <= 1) return;
+    const cur = list.findIndex((w) => w.id === selectedWork.id);
+    const nextIdx = (cur + 1) % list.length;
+    setSelectedWork(list[nextIdx]);
+    setActiveWorkIdx(nextIdx);
+  }, [selectedWork]);
 
   const handleWorkDragStart = (e) => {
     if (e.target.closest('button, a') && !e.target.closest('.work-poster')) return;
@@ -328,43 +369,47 @@ export default function App() {
         workLayerRef.current.style.visibility = wVis > 0.004 ? 'visible' : 'hidden';
         workLayerRef.current.style.pointerEvents = wVis > 0.4 ? 'auto' : 'none';
       }
+      const activeList = filteredWorkRef.current;
+      const listLen = activeList.length;
       const wProg = clamp((sy - m.work.start) / Math.max(1, m.work.len - 200), 0, 1);
-      const continuousIdx = wProg * (WORK.length - 1);
-      const nearestIdx = Math.round(continuousIdx);
+      const continuousIdx = listLen <= 1 ? 0 : wProg * (listLen - 1);
+      const nearestIdx = clamp(Math.round(continuousIdx), 0, Math.max(0, listLen - 1));
       if (nearestIdx !== lastWorkIdx) {
         lastWorkIdx = nearestIdx;
         setActiveWorkIdx(nearestIdx);
       }
 
       const posterSpacing = Math.min(860, Math.max(w * 0.68, 360));
-      posterRefs.current.forEach((el, idx) => {
-        if (!el) return;
+      for (let idx = 0; idx < listLen; idx++) {
+        const el = posterRefs.current[idx];
+        if (!el) continue;
         const rel = idx - continuousIdx;
         const absRel = Math.abs(rel);
         const tx = rel * posterSpacing;
         const ty = absRel * absRel * 16;
-        const tz = -absRel * 210;
+        const tz = 24 - absRel * 210;
         const ry = clamp(-rel * 19, -28, 28);
         const sc = clamp(1 - absRel * 0.16, 0.72, 1);
         const op = clamp(1 - Math.max(0, absRel - 0.5) * 0.95, 0, 1);
         el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, ${tz.toFixed(2)}px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
         el.style.opacity = op.toFixed(4);
         el.style.zIndex = String(20 - Math.round(absRel * 6));
-      });
+      }
 
       // Clean non-overlapping header title cross-fade ABOVE poster cards
-      workBgRefs.current.forEach((el, idx) => {
-        if (!el) return;
+      for (let idx = 0; idx < listLen; idx++) {
+        const el = workBgRefs.current[idx];
+        if (!el) continue;
         const rel = idx - continuousIdx;
         const absRel = Math.abs(rel);
         const op = absRel >= 0.45 ? 0 : Math.cos((absRel / 0.45) * Math.PI * 0.5);
         const ty = rel * 24;
         el.style.opacity = (op * op).toFixed(4);
         el.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
-      });
+      }
 
       if (workMetaRef.current) {
-        const active = WORK[nearestIdx];
+        const active = activeList[nearestIdx];
         if (active) {
           workMetaRef.current.innerHTML = `<span class="acc">(${active.num})</span> ${active.category} — ${active.year}`;
         }
@@ -641,7 +686,7 @@ export default function App() {
             <ExperienceSection activeIdx={activeExpIdx} onSelect={jumpToExpIndex} />
           </section>
 
-          {/* 04 PROJECTS (WORK) — Fixed non-overlapping header title ABOVE poster carousel */}
+          {/* 04 PROJECTS (WORK) — Filterable 3D Carousel w/ Live + GitHub + Explainable Modal */}
           <section
             ref={workLayerRef}
             className="layer layer--work"
@@ -653,21 +698,51 @@ export default function App() {
             onPointerLeave={handleWorkDragEnd}
           >
             <div className="work-header">
-              <Glass
-                as="div"
-                tone="dark"
-                material="frosted"
-                look={{ blur: 1.0, opacity: 0.52, rim: 1.2 }}
-                className="work-meta-pill"
-              >
-                <span ref={workMetaRef} className="mono-dim">
-                  <span className="acc">(01)</span> {WORK[0].category} — {WORK[0].year}
-                </span>
-              </Glass>
+              <div className="work-header-top">
+                <Glass
+                  as="div"
+                  tone="dark"
+                  material="frosted"
+                  look={{ blur: 1.0, opacity: 0.52, rim: 1.2 }}
+                  className="work-meta-pill"
+                >
+                  <span ref={workMetaRef} className="mono-dim">
+                    <span className="acc">({filteredWork[0]?.num || '01'})</span> {filteredWork[0]?.category || ''} — {filteredWork[0]?.year || ''}
+                  </span>
+                </Glass>
+
+                <Glass
+                  as="div"
+                  tone="dark"
+                  material="frosted"
+                  look={{ blur: 1.1, opacity: 0.58, rim: 1.25 }}
+                  className="work-filter-bar"
+                  role="tablist"
+                  aria-label="Filter projects"
+                >
+                  {WORK_FILTERS.map((f) => {
+                    const count = f.id === 'all' ? WORK.length : WORK.filter((w) => w.group === f.id).length;
+                    const active = workFilter === f.id;
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        className={`work-filter-btn ${active ? 'is-active' : ''}`}
+                        onClick={() => handleWorkFilter(f.id)}
+                      >
+                        <span>{f.label}</span>
+                        <span className="work-filter-cnt">{count}</span>
+                      </button>
+                    );
+                  })}
+                </Glass>
+              </div>
               <div className="work-title-stage" aria-live="polite">
-                {WORK.map((item, idx) => (
+                {filteredWork.map((item, idx) => (
                   <h2
-                    key={item.id}
+                    key={`${workFilter}-${item.id}`}
                     ref={(el) => { workBgRefs.current[idx] = el; }}
                     className="work-header-title"
                   >
@@ -679,9 +754,9 @@ export default function App() {
             </div>
 
             <div className="work-track">
-              {WORK.map((item, idx) => (
+              {filteredWork.map((item, idx) => (
                 <div
-                  key={item.id}
+                  key={`${workFilter}-${item.id}`}
                   ref={(el) => { posterRefs.current[idx] = el; }}
                   className="work-poster"
                   onClick={() => {
@@ -691,7 +766,7 @@ export default function App() {
                   }}
                   role="button"
                   tabIndex={0}
-                  aria-label={`Open ${item.title} case study`}
+                  aria-label={`Open ${item.title} details`}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
@@ -709,37 +784,43 @@ export default function App() {
                   >
                     <PosterArt item={item} />
 
-                    {/* Top-right clickable action pills: Live (when present) + GitHub */}
-                    {(item.liveUrl || item.github) && (
-                      <div className="work-poster__actions" onClick={(e) => e.stopPropagation()}>
-                        {item.liveUrl && (
-                          <a
-                            href={item.liveUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="work-poster__btn work-poster__btn--live"
-                            aria-label={`${item.title} live demo`}
-                          >
-                            <Globe size={12} />
-                            <span>Live</span>
-                            <ExternalLink size={10} />
-                          </a>
-                        )}
-                        {item.github && (
-                          <a
-                            href={item.github}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="work-poster__btn"
-                            aria-label={`${item.title} on GitHub`}
-                          >
-                            <GitHubIcon size={12} />
-                            <span>GitHub</span>
-                            <ExternalLink size={10} />
-                          </a>
-                        )}
-                      </div>
-                    )}
+                    {/* Top-right clickable action pills: Details + Live (verified HTTP 200) + GitHub */}
+                    <div className="work-poster__actions" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        className="work-poster__btn work-poster__btn--details"
+                        onClick={() => setSelectedWork(item)}
+                        aria-label={`Explain ${item.title}`}
+                      >
+                        <span>Details</span>
+                      </button>
+                      {item.liveUrl && (
+                        <a
+                          href={item.liveUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="work-poster__btn work-poster__btn--live"
+                          aria-label={`${item.title} live demo`}
+                        >
+                          <Globe size={12} />
+                          <span>Live</span>
+                          <ExternalLink size={10} />
+                        </a>
+                      )}
+                      {item.github && (
+                        <a
+                          href={item.github}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="work-poster__btn"
+                          aria-label={`${item.title} on GitHub`}
+                        >
+                          <GitHubIcon size={12} />
+                          <span>GitHub</span>
+                          <ExternalLink size={10} />
+                        </a>
+                      )}
+                    </div>
 
                     {/* Tech logo chips strip cleanly tucked bottom-left inside poster */}
                     <div className="work-poster__logos" aria-hidden="true">
@@ -768,7 +849,7 @@ export default function App() {
                 look={{ blur: 1.15, opacity: 0.65, rim: 1.35 }}
                 className="work-nav-btn"
                 aria-label="Previous project"
-                disabled={activeWorkIdx === 0}
+                disabled={activeWorkIdx === 0 || filteredWork.length <= 1}
                 onClick={() => jumpToWorkIndex(activeWorkIdx - 1)}
               >
                 <ChevronLeft size={16} />
@@ -782,9 +863,9 @@ export default function App() {
                 look={{ blur: 1.25, opacity: 0.68, rim: 1.4, lensing: 1.35 }}
                 className="work-dock"
               >
-                {WORK.map((item, idx) => (
+                {filteredWork.map((item, idx) => (
                   <button
-                    key={item.id}
+                    key={`${workFilter}-${item.id}`}
                     type="button"
                     className={`work-dock__item ${idx === activeWorkIdx ? 'is-active' : ''}`}
                     onClick={() => jumpToWorkIndex(idx)}
@@ -804,7 +885,7 @@ export default function App() {
                 look={{ blur: 1.15, opacity: 0.65, rim: 1.35 }}
                 className="work-nav-btn"
                 aria-label="Next project"
-                disabled={activeWorkIdx === WORK.length - 1}
+                disabled={activeWorkIdx >= filteredWork.length - 1 || filteredWork.length <= 1}
                 onClick={() => jumpToWorkIndex(activeWorkIdx + 1)}
               >
                 <ChevronRight size={16} />
@@ -1185,7 +1266,13 @@ export default function App() {
         </main>
 
         <ContactDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
-        <ProjectModal item={selectedWork} onClose={() => setSelectedWork(null)} />
+        <ProjectModal
+          item={selectedWork}
+          onClose={() => setSelectedWork(null)}
+          onPrev={filteredWork.length > 1 ? openModalPrev : null}
+          onNext={filteredWork.length > 1 ? openModalNext : null}
+          positionLabel={modalIdx >= 0 ? `${modalIdx + 1}/${filteredWork.length}` : null}
+        />
       </div>
     </ClickSpark>
   );
