@@ -496,20 +496,31 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
 
+    const isSmall = window.innerWidth < 810 || window.matchMedia?.('(pointer: coarse)').matches;
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
         alpha: true,
-        antialias: true,
-        powerPreference: 'high-performance',
+        antialias: !isSmall,
+        powerPreference: isSmall ? 'low-power' : 'high-performance',
       });
     } catch {
       return undefined;
     }
 
-    const isSmall = window.innerWidth < 640 || window.matchMedia?.('(pointer: coarse)').matches;
-    const dpr = Math.min(window.devicePixelRatio || 1, isSmall ? 1.25 : 2);
+    let contextLost = false;
+    const onContextLost = (ev) => {
+      ev.preventDefault();
+      contextLost = true;
+    };
+    const onContextRestored = () => {
+      contextLost = false;
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost, false);
+    canvas.addEventListener('webglcontextrestored', onContextRestored, false);
+
+    const dpr = Math.min(window.devicePixelRatio || 1, isSmall ? 1.0 : 2);
     renderer.setPixelRatio(dpr);
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -595,25 +606,34 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
     rearWheelLight.position.set(0.88, 0.14, 0.15);
     stageGroup.add(rearWheelLight);
 
-    // Mirrored reflection board underneath (only visible in glossy dark floor stages!)
-    const { pivotGroup: reflectBoard, wheels: reflectWheels, textures: refTex } = buildSkateboardModel();
+    // Mirrored reflection board underneath (desktop only — skipped on mobile to halve VRAM & prevent bottom-scroll crashes)
+    let reflectRig = null;
+    let reflectBoard = null;
+    let reflectWheels = [];
+    let refTex = [];
     const reflectLedMats = [];
-    reflectBoard.traverse((obj) => {
-      if (obj.isMesh && obj.material) {
-        obj.material = obj.material.clone();
-        obj.material.transparent = true;
-        obj.material.opacity = 0.16;
-        obj.material.depthWrite = false;
-        if (obj.userData.isWheelLed) {
-          reflectLedMats.push(obj.material);
+    if (!isSmall) {
+      const builtRef = buildSkateboardModel();
+      reflectBoard = builtRef.pivotGroup;
+      reflectWheels = builtRef.wheels;
+      refTex = builtRef.textures;
+      reflectBoard.traverse((obj) => {
+        if (obj.isMesh && obj.material) {
+          obj.material = obj.material.clone();
+          obj.material.transparent = true;
+          obj.material.opacity = 0.16;
+          obj.material.depthWrite = false;
+          if (obj.userData.isWheelLed) {
+            reflectLedMats.push(obj.material);
+          }
         }
-      }
-    });
-    const reflectRig = new THREE.Group();
-    reflectRig.scale.set(1, -1, 1);
-    reflectRig.position.y = -0.02;
-    reflectRig.add(reflectBoard);
-    stageGroup.add(reflectRig);
+      });
+      reflectRig = new THREE.Group();
+      reflectRig.scale.set(1, -1, 1);
+      reflectRig.position.y = -0.02;
+      reflectRig.add(reflectBoard);
+      stageGroup.add(reflectRig);
+    }
 
     // Soft elliptical contact shadow
     const shadowTex = createShadowTexture();
@@ -1030,15 +1050,17 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
         board.rotation.set(rotX + tiltX + trickRotX, rotY + tiltY + trickRotY, rotZ + trickRotZ);
       }
 
-      // Sync reflection board (inverted mirror below floor)
-      reflectRig.visible = reflectOpacity > 0.01;
-      reflectBoard.position.set(0, trickY, 0);
-      reflectBoard.rotation.copy(board.rotation);
-      reflectRig.traverse((obj) => {
-        if (obj.isMesh && obj.material) {
-          obj.material.opacity = reflectOpacity * clamp(1 - trickY * 0.72, 0.2, 1);
-        }
-      });
+      // Sync reflection board (inverted mirror below floor, desktop only)
+      if (reflectRig && reflectBoard) {
+        reflectRig.visible = reflectOpacity > 0.01;
+        reflectBoard.position.set(0, trickY, 0);
+        reflectBoard.rotation.copy(board.rotation);
+        reflectRig.traverse((obj) => {
+          if (obj.isMesh && obj.material) {
+            obj.material.opacity = reflectOpacity * clamp(1 - trickY * 0.72, 0.2, 1);
+          }
+        });
+      }
 
       // Dynamic shadow scale & opacity with pop height
       shadowMesh.visible = shadowOpacity > 0.01;
@@ -1148,13 +1170,17 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
         canvasRef.current.style.opacity = '1';
         canvasRef.current.style.visibility = 'visible';
       }
-      renderer.render(scene, camera);
+      if (!contextLost) {
+        renderer.render(scene, camera);
+      }
     };
 
     rafId = requestAnimationFrame(render);
 
     return () => {
       cancelAnimationFrame(rafId);
+      canvas.removeEventListener('webglcontextlost', onContextLost, false);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored, false);
       window.removeEventListener('board:trick', onManualTrick);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);

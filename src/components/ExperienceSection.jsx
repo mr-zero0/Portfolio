@@ -53,12 +53,14 @@ export default function ExperienceSection({ activeIdx, onSelect }) {
                 className={`exp-tab ${isSel ? 'is-active' : ''}`}
                 onClick={() => onSelect(idx)}
               >
-                <CompanyLogo id={item.logoId} size={22} compact />
+                <span className="exp-tab__logo">
+                  <CompanyLogo id={item.logoId} size={22} compact />
+                </span>
                 <div className="exp-tab__meta">
                   <span className="exp-tab__name">{item.client}</span>
                   <span className="exp-tab__sub">{item.sub}</span>
+                  <span className="exp-tab__date mono-dim">{item.dates}</span>
                 </div>
-                <span className="exp-tab__date mono-dim">{item.dates}</span>
               </button>
             );
           })}

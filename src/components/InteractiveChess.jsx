@@ -16,14 +16,9 @@ import {
   rcToSq,
 } from '../utils/chessEngine';
 
-/* Exact required Gold Coin Game moves before transitioning into free play */
+/* Enforce the iconic Gold Coin Game queen sacrifice (23... Qg3!!); once found, let the player finish however they want */
 const REQUIRED_GOLD_MOVES = {
   '': 'c3-g3',
-  'c3-g3,g5-g3': 'd4-e2',
-  'c3-g3,f2-g3': 'd4-e2',
-  'c3-g3,h2-g3': 'd4-e2',
-  'c3-g3,g5-g3,d4-e2,g1-h1': 'e2-g3',
-  'c3-g3,f2-g3,d4-e2,g1-h1': 'f8-f1',
 };
 
 /* High-craft classic Staunton SVG vector pieces (antique ivory boxwood vs satin ebonized rosewood) */
