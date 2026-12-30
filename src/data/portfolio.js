@@ -4,6 +4,7 @@
    ===================================================================== */
 
 export const AVATAR = './assets/avatar.png';
+export const AVATAR_CUTOUT = './assets/avatar-cutout.png';
 export const AVATAR_FALLBACK = 'https://avatars.githubusercontent.com/u/31819454?s=400&v=4';
 export const RESUME_URL = './assets/Mohd_Aman_AI_FDE_Resume.pdf';
 

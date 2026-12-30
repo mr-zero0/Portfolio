@@ -1,8 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { Glass } from 'open-glass-ui';
-import { AVATAR, AVATAR_FALLBACK, PROFILE } from '../data/portfolio';
+import { AVATAR_CUTOUT, AVATAR_FALLBACK, PROFILE } from '../data/portfolio';
 
-/* Refined vertical 4:5 studio portrait integrated seamlessly into the dark stage */
+/* Seamless borderless studio cutout portrait blended directly into the dark obsidian hero stage */
 export default function HeroFacePortal({ revealed = true, onPulse }) {
   const wrapRef = useRef(null);
   const rigRef = useRef(null);
@@ -22,8 +21,8 @@ export default function HeroFacePortal({ revealed = true, onPulse }) {
       const cy = r.top + r.height * 0.5;
       const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / Math.max(260, window.innerWidth * 0.45)));
       const ny = Math.max(-1, Math.min(1, (e.clientY - cy) / Math.max(260, window.innerHeight * 0.45)));
-      ty = nx * 7;
-      tx = -ny * 5;
+      ty = nx * 6;
+      tx = -ny * 4;
     };
 
     const tick = () => {
@@ -31,7 +30,7 @@ export default function HeroFacePortal({ revealed = true, onPulse }) {
       rx += (tx - rx) * 0.08;
       ry += (ty - ry) * 0.08;
       if (rigRef.current) {
-        rigRef.current.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+        rigRef.current.style.transform = `perspective(960px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
       }
     };
 
@@ -46,7 +45,7 @@ export default function HeroFacePortal({ revealed = true, onPulse }) {
   return (
     <div
       ref={wrapRef}
-      className={`face-portal face-portal--photo ${revealed ? 'is-revealed' : ''}`}
+      className={`face-portal face-portal--blend ${revealed ? 'is-revealed' : ''}`}
       onClick={() => onPulse?.()}
       role="button"
       tabIndex={0}
@@ -58,28 +57,24 @@ export default function HeroFacePortal({ revealed = true, onPulse }) {
         }
       }}
     >
-      <div ref={rigRef} className="face-photo-rig">
-        <Glass
-          as="div"
-          tone="dark"
-          material="frosted"
-          interactive
-          look={{ blur: 1.2, opacity: 0.55, rim: 1.4, highlight: 1.25, lensing: 1.3, shadow: 1.3 }}
-          className="face-photo-frame"
-        >
+      {/* Warm atmospheric rim aura behind silhouette so the subject emerges from the stage */}
+      <div className="face-aura" aria-hidden="true" />
+      <div className="face-aura-ring" aria-hidden="true" />
+
+      <div ref={rigRef} className="face-cutout-rig">
+        <div className="face-cutout-mask">
           <img
-            src={AVATAR}
+            src={AVATAR_CUTOUT}
             onError={(e) => { e.currentTarget.src = AVATAR_FALLBACK; }}
             alt={PROFILE.name}
-            className="face-photo-img"
+            className="face-cutout-img"
             draggable={false}
           />
-          <div className="face-photo-matte" aria-hidden="true" />
-          <div className="face-photo-cap" aria-hidden="true">
-            <span className="face-photo-cap__dot" />
-            <span>5+ YRS · AI &amp; ENG.</span>
-          </div>
-        </Glass>
+        </div>
+        <div className="face-photo-cap face-photo-cap--blend" aria-hidden="true">
+          <span className="face-photo-cap__dot" />
+          <span>5+ YRS · AI &amp; ENG.</span>
+        </div>
       </div>
     </div>
   );

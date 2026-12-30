@@ -161,7 +161,10 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
       <div className="intro-loader__center" aria-hidden="true">
         <span className="intro-loader__act">{actMeta.label}</span>
         <div className="intro-loader__mask">
-          <div className="intro-loader__word">{PROFILE.wordmark}</div>
+          <div className="intro-loader__word">
+            <span>{PROFILE.wordmark.split(' ')[0]}</span>{' '}
+            <em className="intro-loader__word-italic">{PROFILE.wordmark.split(' ').slice(1).join(' ')}</em>
+          </div>
         </div>
         <div className="intro-loader__mask">
           <div className="intro-loader__sub">{actMeta.line}</div>

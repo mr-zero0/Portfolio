@@ -139,6 +139,21 @@ export default function HeroDeskLamp({ text = 'Mohd Aman', ready = false }) {
   }, []);
 
   const chars = Array.from(text);
+  const spaceIdx = text.indexOf(' ');
+  const renderChars = (prefix) =>
+    chars.map((ch, idx) => {
+      const isSecondWord = spaceIdx !== -1 && idx > spaceIdx;
+      return (
+        <span
+          key={`${prefix}-${idx}`}
+          className={`hero-char ${ch === ' ' ? 'hero-char--space' : ''} ${isSecondWord ? 'hero-char--italic' : ''}`}
+          style={{ '--i': idx }}
+          aria-hidden="true"
+        >
+          {ch === ' ' ? '\u00A0' : ch}
+        </span>
+      );
+    });
 
   return (
     <div ref={stageRef} className={`hero-lamp-stage ${ready ? 'is-ready' : ''}`}>
@@ -228,43 +243,18 @@ export default function HeroDeskLamp({ text = 'Mohd Aman', ready = false }) {
         <div ref={beamRef} className="hero-lamp-beam" />
       </div>
 
-      {/* Dual-layered wordmark: dim etched base + moving lamp-lit ivory/amber layer */}
+      {/* Triple-layered editorial wordmark: etched hairline + glow bloom + molten gold lamp-lit foil */}
       <div className="hero-wordmark-mask">
         <h1 className="hero-wordmark hero-wordmark--base" aria-label={text}>
-          {chars.map((ch, idx) => (
-            <span
-              key={`b-${idx}`}
-              className={`hero-char ${ch === ' ' ? 'hero-char--space' : ''}`}
-              style={{ '--i': idx }}
-              aria-hidden="true"
-            >
-              {ch === ' ' ? '\u00A0' : ch}
-            </span>
-          ))}
+          {renderChars('b')}
         </h1>
 
         <div className="hero-wordmark hero-wordmark--bloom" aria-hidden="true">
-          {chars.map((ch, idx) => (
-            <span
-              key={`g-${idx}`}
-              className={`hero-char ${ch === ' ' ? 'hero-char--space' : ''}`}
-              style={{ '--i': idx }}
-            >
-              {ch === ' ' ? '\u00A0' : ch}
-            </span>
-          ))}
+          {renderChars('g')}
         </div>
 
         <div className="hero-wordmark hero-wordmark--lit" aria-hidden="true">
-          {chars.map((ch, idx) => (
-            <span
-              key={`l-${idx}`}
-              className={`hero-char ${ch === ' ' ? 'hero-char--space' : ''}`}
-              style={{ '--i': idx }}
-            >
-              {ch === ' ' ? '\u00A0' : ch}
-            </span>
-          ))}
+          {renderChars('l')}
         </div>
 
         {/* Desk-surface warm pool tracking lamp X below the baseline */}
