@@ -936,13 +936,13 @@ export default function ChessBackdrop({ active }) {
     });
     const table = new THREE.Mesh(new THREE.PlaneGeometry(17.5, 17.5), tableMat);
     table.rotation.x = -Math.PI / 2;
-    table.position.set(isSmall ? 0 : -1.05, -0.56, isSmall ? 0 : -0.15);
+    table.position.set(isSmall ? 0 : -1.52, -0.56, isSmall ? 0 : -0.15);
     table.receiveShadow = true;
     scene.add(table);
 
     // Chessboard heirloom cabinet
     const boardGroup = new THREE.Group();
-    boardGroup.position.set(isSmall ? 0 : -1.05, 0, isSmall ? 0 : -0.15);
+    boardGroup.position.set(isSmall ? 0 : -1.52, 0, isSmall ? 0 : -0.15);
     boardGroup.rotation.y = isSmall ? 0 : 0.14;
     scene.add(boardGroup);
 
@@ -1122,9 +1122,9 @@ export default function ChessBackdrop({ active }) {
 
     const onResize = () => {
       const small = window.innerWidth < 640;
-      boardGroup.position.set(small ? 0 : -1.05, 0, small ? 0 : -0.15);
+      boardGroup.position.set(small ? 0 : -1.52, 0, small ? 0 : -0.15);
       boardGroup.rotation.y = small ? 0 : 0.14;
-      table.position.set(small ? 0 : -1.05, -0.56, small ? 0 : -0.15);
+      table.position.set(small ? 0 : -1.52, -0.56, small ? 0 : -0.15);
       updateCameraRig();
       renderer.setSize(window.innerWidth, window.innerHeight, false);
     };

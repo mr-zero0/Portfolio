@@ -968,9 +968,9 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
       );
       const qFooter = qTilt.multiply(qUpright);
 
-      x = lerp(x, isMobile ? 0.72 : 2.95, pFooter);
+      x = lerp(x, isMobile ? 0.80 : 3.12, pFooter);
       y = lerp(y, isMobile ? -1.42 : -0.22, pFooter);
-      scale = lerp(scale, baseScale * (isMobile ? 0.48 : 1.08), pFooter);
+      scale = lerp(scale, baseScale * (isMobile ? 0.44 : 1.04), pFooter);
       shadowOpacity = lerp(shadowOpacity, 0.0, pFooter);
       reflectOpacity = lerp(reflectOpacity, 0.0, pFooter);
 
@@ -1091,11 +1091,13 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
       tmpCubeLocalSpin.setFromEuler(tmpCubeSpinEuler);
       tmpDeckQuat.multiply(tmpCubeLocalSpin);
 
-      // Footer showcase position beside the upright leaning birch skateboard
+      // Footer showcase position strictly OFF the chessboard:
+      // Desktop: gallery corridor between the chess a-file & upright leaning skateboard
+      // Mobile: clean open dark band between ELSEWHERE card and chessboard rank 1
       tmpCubeFootPos.set(
-        isMobile ? -0.56 : 1.5,
-        isMobile ? -1.42 : -1.04 + cubeHover * 0.8 + cubeHopY * 0.7,
-        isMobile ? 0.28 : 0.42
+        isMobile ? 0.0 : 2.18,
+        isMobile ? 0.46 : -0.45 + cubeHover * 0.8 + cubeHopY * 0.7,
+        isMobile ? 0.25 : 0.22
       );
       tmpCubeSpinEuler.set(
         0.44,
@@ -1109,7 +1111,7 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
       // Apply interactive user rotation on top cleanly in world axes
       cubeWorldRig.quaternion.premultiply(userCubeQuat);
       const rideCubeScale = scale;
-      const footCubeScale = baseScale * (isMobile ? 0.58 : 1.0);
+      const footCubeScale = baseScale * (isMobile ? 0.56 : 0.86);
       cubeWorldRig.scale.setScalar(lerp(rideCubeScale, footCubeScale, pFooter));
 
       // Spin all 4 wheels + reflections
