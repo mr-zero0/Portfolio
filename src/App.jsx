@@ -613,7 +613,7 @@ export default function App() {
                   </span>
                 </div>
                 <p className="hero-sub hero-stagger hero-stagger--2">
-                  I build GenAI and agentic AI workflows for enterprise banking.{' '}<br />
+                  <span className="hero-greet">Hi, I’m Aman —</span> I build GenAI and agentic AI workflows for enterprise banking.{' '}<br />
                   Scroll down and the board rides through my résumé.
                 </p>
                 <div className="hero-stagger hero-stagger--3">
@@ -1052,7 +1052,7 @@ export default function App() {
               </div>
               <h2 className="about-head">
                 <BlurText
-                  text="Hi, I’m Aman."
+                  text="How I got here."
                   animateBy="words"
                   direction="bottom"
                   delay={60}

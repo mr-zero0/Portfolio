@@ -877,6 +877,14 @@ a {
   letter-spacing: -0.02em;
   color: var(--color-paper);
 }
+.hero-greet {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 1.18em;
+  letter-spacing: 0;
+  color: var(--color-accent);
+  padding-right: 0.06em;
+}
 .hero-stage-lines {
   position: absolute;
   inset: 0;
@@ -2159,7 +2167,7 @@ a {
   position: relative;
   z-index: 2;
   width: 100%;
-  padding: calc(var(--bar-height) + 28px) var(--grid-margin) 76px;
+  padding: calc(var(--bar-height) + 28px) var(--grid-margin) max(34px, 5.5vh);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2212,8 +2220,8 @@ a {
   font: 500 16px/1.25 var(--font-display);
   color: var(--color-paper);
 }
-.about-edu-school { margin-top: 6px; font-size: 10.5px; }
-.about-edu-yr { margin-top: 6px; font-size: 10.5px; }
+.about-edu-school { display: block; margin-top: 6px; font-size: 10.5px; }
+.about-edu-yr { display: block; margin-top: 4px; font-size: 10.5px; }
 .about-cert-item {
   display: flex;
   align-items: center;
