@@ -250,6 +250,57 @@ export default function PosterArt({ item, compact = false }) {
             </g>
           </svg>
         );
+      case 'auction':
+        return (
+          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" className="poster-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id={`g-${item.id}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#050814" />
+                <stop offset="55%" stopColor="#0e1e38" />
+                <stop offset="100%" stopColor="#1b1409" />
+              </linearGradient>
+              <radialGradient id={`spot-${item.id}`} cx="50%" cy="32%" r="52%">
+                <stop offset="0%" stopColor="#ffba19" stopOpacity="0.32" />
+                <stop offset="100%" stopColor="#ffba19" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="800" height="500" fill={`url(#g-${item.id})`} />
+            <rect width="800" height="500" fill={`url(#spot-${item.id})`} />
+            {/* 3D LED Stage Wall */}
+            <rect x="150" y="96" width="500" height="196" rx="10" fill="rgba(10,14,26,0.88)" stroke="rgba(255,186,25,0.58)" strokeWidth="2" />
+            <line x1="330" y1="126" x2="330" y2="262" stroke="rgba(237,236,231,0.14)" strokeWidth="1" />
+            <circle cx="240" cy="186" r="40" fill="rgba(255,186,25,0.14)" stroke="#ffba19" strokeWidth="1.6" />
+            <text x="240" y="194" textAnchor="middle" fill="#ffba19" fontFamily="DM Mono, monospace" fontSize="11" letterSpacing="0.08em">LOT 05</text>
+            <g fontFamily="DM Mono, monospace" fontSize="10" fill="rgba(237,236,231,0.75)" letterSpacing="0.08em">
+              <text x="362" y="148" fill="#ffba19">MARQUEE · 3D LED HALL</text>
+              <text x="362" y="176">BAT RATING</text>
+              <rect x="466" y="167" width="146" height="8" rx="4" fill="rgba(237,236,231,0.14)" />
+              <rect x="466" y="167" width="118" height="8" rx="4" fill="#ffba19" />
+              <text x="362" y="204">BOWL RATING</text>
+              <rect x="466" y="195" width="146" height="8" rx="4" fill="rgba(237,236,231,0.14)" />
+              <rect x="466" y="195" width="96" height="8" rx="4" fill="#38bdf8" />
+              <text x="362" y="242" fill="#edece7" fontSize="14" fontWeight="600">10 FRANCHISES · 9 AI RIVALS</text>
+            </g>
+            {/* Semi-circle bidding desk & raised paddles */}
+            <ellipse cx="400" cy="396" rx="300" ry="72" fill="none" stroke="rgba(255,186,25,0.22)" strokeWidth="1.5" strokeDasharray="6 6" />
+            {[
+              [172, 342, '#1e3a8a', false],
+              [256, 366, '#0f766e', false],
+              [344, 380, '#ffba19', true],
+              [456, 380, '#7c3aed', false],
+              [544, 366, '#be123c', false],
+              [628, 342, '#0369a1', false],
+            ].map(([x, y, col, active], idx) => (
+              <g key={idx} transform={`translate(${x}, ${active ? y - 26 : y})`}>
+                <line x1="0" y1="0" x2="0" y2={active ? 44 : 26} stroke="rgba(237,236,231,0.45)" strokeWidth="3" strokeLinecap="round" />
+                <rect x="-18" y="-34" width="36" height="36" rx="7" fill={col} stroke={active ? '#fff8dc' : 'rgba(237,236,231,0.4)'} strokeWidth={active ? 2 : 1.2} />
+                {active && (
+                  <text x="0" y="-12" textAnchor="middle" fill="#0c0c0b" fontFamily="DM Mono, monospace" fontSize="9.5" fontWeight="700">BID</text>
+                )}
+              </g>
+            ))}
+          </svg>
+        );
       case 'pulse':
         return (
           <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" className="poster-svg" aria-hidden="true">

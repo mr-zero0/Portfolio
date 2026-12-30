@@ -87,7 +87,7 @@ function makeTrailImages() {
 const ARTBOARD_FRAMES = [
   { num: '01', label: 'Start',      target: 'hero',       accent: 'dark',  tag: 'INTRO',     icon: User },
   { num: '02', label: 'Experience', target: 'experience', accent: 'wall',  tag: '3 ORGS',    icon: Briefcase },
-  { num: '03', label: 'Projects',   target: 'work',       accent: 'quote', tag: '6 BUILDS',  icon: Code2 },
+  { num: '03', label: 'Projects',   target: 'work',       accent: 'quote', tag: '7 BUILDS',  icon: Code2 },
   { num: '04', label: 'Skills',     target: 'stack',      accent: 'paper', tag: 'AGENTIC',   icon: Layers },
   { num: '05', label: 'Education',  target: 'about',      accent: 'dark',  tag: 'IIIT UNA',  icon: GraduationCap },
   { num: '06', label: 'FAQ',        target: 'faq',        accent: 'faq',   tag: '06 ITEMS',  icon: HelpCircle },
@@ -703,7 +703,7 @@ export default function App() {
                 <span className="punch-word punch-word--3">workflows.<span className="acc">”</span></span>
               </h2>
               <p className="punch-sub">
-                Measured across daily client-facing delivery at Deutsche Bank inside HCLTech AIForce — backed by 5 live-deployed open-source apps.
+                Measured across daily client-facing delivery at Deutsche Bank inside HCLTech AIForce — backed by 6 live-deployed open-source apps.
               </p>
 
               <div className="punch-metrics" role="list" aria-label="Verified impact metrics">
@@ -745,7 +745,7 @@ export default function App() {
                     jumpTo('work');
                   }}
                 >
-                  <span className="punch-stat__val">5</span>
+                  <span className="punch-stat__val">6</span>
                   <span className="punch-stat__lbl">Live apps ↗</span>
                   <span className="punch-stat__note">3D, WebGL2, Stockfish &amp; games</span>
                 </Glass>
