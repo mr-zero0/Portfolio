@@ -79,56 +79,29 @@ export function CompanyLogo({ id, size = 24, tone = 'dark', className = '', comp
       );
     }
     case 'aiforce': {
-      /* Official HCLTech AI Force chevron-ribbon arrow emblem + wordmark (transparent SVG) */
-      const h = Math.round(size * 0.92);
-      const w = compact ? Math.round(h * 1.15) : Math.round(h * 4.4);
-      const outerStroke = isLight ? '#1f2937' : '#f1f5f9';
-      const txtFill = isLight ? '#111827' : '#ffffff';
+      /* Exact extracted official HCLTech AI Force logo (from user-provided reference asset) */
+      const h = Math.round(size * 1.05);
+      const w = compact ? Math.round(h * (104 / 119)) : Math.round(h * (497 / 137));
       return (
         <span
           className={`company-logo company-logo--aiforce ${className}`}
           style={{ width: w, height: h }}
           aria-label="HCLTech AI Force"
         >
-          <svg
+          <img
+            src={compact ? './assets/aiforce-mark.png' : './assets/aiforce-logo.png'}
+            alt="HCLTech AI Force"
             width={w}
             height={h}
-            viewBox={compact ? '0 0 46 40' : '0 0 176 40'}
-            fill="none"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id={`aifPurple-${uid}`} x1="16" y1="10" x2="40" y2="30" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#a78bfa" />
-                <stop offset="55%" stopColor="#7c3aed" />
-                <stop offset="100%" stopColor="#5b21b6" />
-              </linearGradient>
-            </defs>
-            {/* Outer silver-white curving chevron bands forming the right-pointing AI Force arrow */}
-            <path d="M3 5.5C9.5 5.5 14.5 9 18 14.5" stroke={outerStroke} strokeWidth="2.8" strokeLinecap="round" />
-            <path d="M3 10.5C8 10.5 12 13 15 17.5" stroke={outerStroke} strokeWidth="2.4" strokeLinecap="round" opacity="0.86" />
-            <path d="M3 15.2C6.8 15.2 9.8 16.8 12.2 19.6" stroke={outerStroke} strokeWidth="2" strokeLinecap="round" opacity="0.72" />
-            <path d="M3 34.5C9.5 34.5 14.5 31 18 25.5" stroke={outerStroke} strokeWidth="2.8" strokeLinecap="round" />
-            <path d="M3 29.5C8 29.5 12 27 15 22.5" stroke={outerStroke} strokeWidth="2.4" strokeLinecap="round" opacity="0.86" />
-            <path d="M3 24.8C6.8 24.8 9.8 23.2 12.2 20.4" stroke={outerStroke} strokeWidth="2" strokeLinecap="round" opacity="0.72" />
-            {/* Inner vivid violet chevron arrowheads pointing right */}
-            <path d="M22.5 13.5L16 20L22.5 26.5" stroke={`url(#aifPurple-${uid})`} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M29.5 15L24.5 20L29.5 25" stroke={`url(#aifPurple-${uid})`} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M36 16.6L32.6 20L36 23.4" stroke="#a78bfa" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-            {!compact && (
-              <text
-                x="49"
-                y="28"
-                fill={txtFill}
-                fontFamily="Clash Grotesk, Inter, system-ui, sans-serif"
-                fontWeight="600"
-                fontSize="24"
-                letterSpacing="-0.5"
-              >
-                AI Force
-              </text>
-            )}
-          </svg>
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              display: 'block',
+              filter: isLight ? 'brightness(0.18) saturate(2)' : 'none',
+            }}
+            draggable={false}
+          />
         </span>
       );
     }
