@@ -3727,25 +3727,48 @@ a {
     padding-bottom: 2px;
   }
   .exp-rail::-webkit-scrollbar { display: none; }
-  /* Mobile crash guard: disable heavy SVG feDisplacementMap & stacked GPU backdrop-filter blurs on low-RAM phones */
-  [style*="--ogui"],
-  .tb-glass-shell,
-  .contact-inner,
+  /* Mobile crash guard: kill all 195 stacked backdrop-filter & giant Gaussian blur layers (put -webkit- first so lightningcss keeps standard backdrop-filter!) */
+  *,
+  *::before,
+  *::after {
+    -webkit-backdrop-filter: none !important;
+  }
+  html body *,
+  html body *::before,
+  html body *::after {
+    backdrop-filter: none !important;
+  }
+  .stage-bg__aurora,
+  .hero-ambient-bloom,
+  .hero-lamp-bulb-halo,
+  .hero-lamp-beam,
+  .face-aura,
+  .face-cutout-img,
+  .cobble-css__sun,
+  .footer-scene__glow-left,
+  .footer-scene__spot,
+  .chess-piece-svg {
+    filter: none !important;
+    will-change: auto !important;
+  }
+  .layer--footer {
+    overflow: hidden !important;
+    -webkit-overflow-scrolling: auto !important;
+  }
+  .tb-glass-shell { background: rgba(14, 14, 17, 0.94) !important; }
+  .tb--ink .tb-glass-shell { background: rgba(237, 236, 231, 0.96) !important; }
+  .tb-sheet { background: rgba(14, 14, 17, 0.97) !important; }
+  .hero-social-dock,
+  .punch-stat,
+  .punch-by-pill,
   .exp-card,
   .faq-item,
   .about-card,
   .about-specs,
   .footer-social-grid,
-  .footer-avail,
-  .chess-mobile-scrim,
-  .footer-chess-slot.is-open {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-  .tb-glass-shell { background: rgba(14, 14, 17, 0.92) !important; }
-  .tb--ink .tb-glass-shell { background: rgba(237, 236, 231, 0.95) !important; }
-  .contact-inner { background: rgba(14, 14, 18, 0.8) !important; }
-  .footer-social-grid { background: rgba(18, 18, 22, 0.86) !important; }
+  .footer-avail { background: rgba(18, 18, 22, 0.88) !important; }
+  .contact-inner { background: rgba(14, 14, 18, 0.82) !important; }
+  .chess-mobile-scrim { background: rgba(6, 6, 8, 0.72) !important; }
   .exp-tab {
     display: flex;
     align-items: center;
@@ -3884,6 +3907,7 @@ a {
 
   .footer-layout {
     grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
     gap: 8px;
     padding-top: calc(var(--bar-height) + env(safe-area-inset-top) + 6px);
     padding-bottom: 6px;
@@ -3905,8 +3929,7 @@ a {
     position: fixed;
     inset: 0;
     z-index: 108;
-    background: rgba(6, 6, 8, 0.56);
-    backdrop-filter: blur(4px);
+    background: rgba(6, 6, 8, 0.72);
   }
   .layer--footer.is-chess-open {
     z-index: 112;
@@ -3916,6 +3939,7 @@ a {
   }
   .footer-chess-slot {
     position: relative;
+    top: auto;
     left: auto;
     right: auto;
     bottom: auto;
@@ -3951,8 +3975,7 @@ a {
     gap: 6px;
     padding: 8px 14px max(12px, env(safe-area-inset-bottom));
     border-radius: 22px 22px 0 0;
-    background: rgba(14, 14, 18, 0.96);
-    backdrop-filter: blur(20px);
+    background: rgba(14, 14, 18, 0.98);
     border-top: 1px solid rgba(255, 202, 82, 0.34);
     box-shadow: 0 -22px 60px rgba(0, 0, 0, 0.85);
     transform: none;

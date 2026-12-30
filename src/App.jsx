@@ -328,10 +328,22 @@ export default function App() {
         scrollProgressRef.current.style.transform = `scaleY(${pct.toFixed(4)})`;
       }
 
+      const showLayer = (el, vis, peThreshold = 0.4) => {
+        if (!el) return;
+        const on = vis > 0.004;
+        el.style.opacity = String(vis);
+        el.style.visibility = on ? 'visible' : 'hidden';
+        if (isTouchLike) {
+          el.style.display = on ? '' : 'none';
+        }
+        el.style.pointerEvents = vis > peThreshold ? 'auto' : 'none';
+      };
+
       // 01 HERO
       const pHeroOut = smoothstep(m.hero.start + 120, m.hero.end - 180, sy);
       if (heroLayerRef.current) {
         heroLayerRef.current.style.opacity = String(1 - pHeroOut);
+        if (isTouchLike) heroLayerRef.current.style.display = pHeroOut >= 0.995 ? 'none' : '';
         heroLayerRef.current.style.transform = `translate3d(0, ${(-pHeroOut * 84).toFixed(1)}px, 0)`;
         heroLayerRef.current.style.pointerEvents = pHeroOut > 0.85 ? 'none' : 'auto';
       }
@@ -341,9 +353,7 @@ export default function App() {
       const pOut = smoothstep(m.punch.end - 440, m.punch.end - 110, sy);
       const pVis = pIn * (1 - pOut);
       if (punchLayerRef.current) {
-        punchLayerRef.current.style.opacity = String(pVis);
-        punchLayerRef.current.style.visibility = pVis > 0.004 ? 'visible' : 'hidden';
-        punchLayerRef.current.style.pointerEvents = pVis > 0.4 ? 'auto' : 'none';
+        showLayer(punchLayerRef.current, pVis);
         punchLayerRef.current.classList.toggle('is-in', pVis > 0.32);
         const lift = (1 - pIn) * 42 - pOut * 42;
         punchLayerRef.current.style.transform = `translate3d(0, ${lift.toFixed(1)}px, 0) scale(${(0.95 + pIn * 0.05).toFixed(3)})`;
@@ -355,9 +365,7 @@ export default function App() {
       const eVis = eIn * (1 - eOut);
       const eProg = segProgress(sy, m.experience);
       if (expLayerRef.current) {
-        expLayerRef.current.style.opacity = String(eVis);
-        expLayerRef.current.style.visibility = eVis > 0.004 ? 'visible' : 'hidden';
-        expLayerRef.current.style.pointerEvents = eVis > 0.4 ? 'auto' : 'none';
+        showLayer(expLayerRef.current, eVis);
         expLayerRef.current.classList.toggle('is-in', eVis > 0.28);
       }
       if (eVis > 0.25) {
@@ -373,9 +381,7 @@ export default function App() {
       const wOut = smoothstep(m.work.end - 220, m.work.end + 180, sy);
       const wVis = wIn * (1 - wOut);
       if (workLayerRef.current) {
-        workLayerRef.current.style.opacity = String(wVis);
-        workLayerRef.current.style.visibility = wVis > 0.004 ? 'visible' : 'hidden';
-        workLayerRef.current.style.pointerEvents = wVis > 0.4 ? 'auto' : 'none';
+        showLayer(workLayerRef.current, wVis);
       }
       const activeList = filteredWorkRef.current;
       const listLen = activeList.length;
@@ -436,6 +442,7 @@ export default function App() {
       if (stackLayerRef.current) {
         const visible = stIn > 0.005 && stOut < 0.995;
         stackLayerRef.current.style.visibility = visible ? 'visible' : 'hidden';
+        if (isTouchLike) stackLayerRef.current.style.display = visible ? '' : 'none';
         stackLayerRef.current.style.pointerEvents = stIn > 0.65 && stOut < 0.45 ? 'auto' : 'none';
         if (stOut > 0.01) {
           stackLayerRef.current.style.clipPath = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)';
@@ -458,9 +465,7 @@ export default function App() {
       const aOut = smoothstep(m.about.end - 220, m.about.end + 200, sy);
       const aVis = aIn * (1 - aOut);
       if (aboutLayerRef.current) {
-        aboutLayerRef.current.style.opacity = String(aVis);
-        aboutLayerRef.current.style.visibility = aVis > 0.004 ? 'visible' : 'hidden';
-        aboutLayerRef.current.style.pointerEvents = aVis > 0.4 ? 'auto' : 'none';
+        showLayer(aboutLayerRef.current, aVis);
         aboutLayerRef.current.classList.toggle('is-in', aVis > 0.25);
       }
       if (aboutPhotoRef.current) {
@@ -474,9 +479,7 @@ export default function App() {
       const fVis = fIn * (1 - fOut);
       const fProg = segProgress(sy, m.faq);
       if (faqLayerRef.current) {
-        faqLayerRef.current.style.opacity = String(fVis);
-        faqLayerRef.current.style.visibility = fVis > 0.004 ? 'visible' : 'hidden';
-        faqLayerRef.current.style.pointerEvents = fVis > 0.4 ? 'auto' : 'none';
+        showLayer(faqLayerRef.current, fVis);
         faqLayerRef.current.classList.toggle('is-in', fVis > 0.25);
       }
       if (faqInnerRef.current) {
@@ -489,9 +492,7 @@ export default function App() {
       const abOut = smoothstep(m.artboard.end - 320, m.artboard.end - 60, sy);
       const abVis = abIn * (1 - abOut);
       if (artboardLayerRef.current) {
-        artboardLayerRef.current.style.opacity = String(abVis);
-        artboardLayerRef.current.style.visibility = abVis > 0.004 ? 'visible' : 'hidden';
-        artboardLayerRef.current.style.pointerEvents = abVis > 0.4 ? 'auto' : 'none';
+        showLayer(artboardLayerRef.current, abVis);
         artboardLayerRef.current.classList.toggle('is-in', abVis > 0.14);
       }
       if (pxCounterRef.current) {
@@ -508,9 +509,7 @@ export default function App() {
       const cOut = smoothstep(ftStart - 160, ftStart + 120, sy);
       const cVis = cIn * (1 - cOut);
       if (contactLayerRef.current) {
-        contactLayerRef.current.style.opacity = String(cVis);
-        contactLayerRef.current.style.visibility = cVis > 0.004 ? 'visible' : 'hidden';
-        contactLayerRef.current.style.pointerEvents = cVis > 0.4 ? 'auto' : 'none';
+        showLayer(contactLayerRef.current, cVis);
         contactLayerRef.current.classList.toggle('is-in', cVis > 0.25);
       }
       const needWorld = cVis > 0.01;
@@ -521,9 +520,7 @@ export default function App() {
 
       // 10 FOOTER
       if (footerLayerRef.current) {
-        footerLayerRef.current.style.opacity = String(ftIn);
-        footerLayerRef.current.style.visibility = ftIn > 0.004 ? 'visible' : 'hidden';
-        footerLayerRef.current.style.pointerEvents = ftIn > 0.4 ? 'auto' : 'none';
+        showLayer(footerLayerRef.current, ftIn);
       }
       const nextFooter = ftIn > 0.5;
       if (nextFooter !== lastFooter) {
