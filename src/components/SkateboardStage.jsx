@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { clamp, lerp, smoothstep, segProgress, segRange } from '../utils/scrollTimeline';
+import { createRubiksCube } from '../utils/rubiksCube';
 
 /* ---------------------------------------------------------------------
    TRICK LIBRARY — matched to konrad.design physics parameters
@@ -549,6 +550,37 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
     const { pivotGroup: board, wheels, ledMats, textures } = buildSkateboardModel();
     stageGroup.add(board);
 
+    // Deck-mounted anchor right above flat grip center (y = 0.302) for our valid 3x3 Rubik's Cube
+    const cubeSize = 0.54;
+    const deckTopY = 0.304;
+    const cubeDeckAnchor = new THREE.Object3D();
+    cubeDeckAnchor.position.set(0, deckTopY + cubeSize * 0.5 + 0.13, 0);
+    board.add(cubeDeckAnchor);
+
+    // Soft oval contact shadow on the grip tape beneath the cube
+    const cubeShadowMat = new THREE.MeshBasicMaterial({
+      map: createShadowTexture(),
+      transparent: true,
+      opacity: 0.46,
+      depthWrite: false,
+    });
+    const cubeDeckShadow = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.56), cubeShadowMat);
+    cubeDeckShadow.rotation.x = -Math.PI / 2;
+    cubeDeckShadow.position.set(0, deckTopY + 0.006, 0);
+    board.add(cubeDeckShadow);
+
+    // Valid mathematically-scrambled 3x3 Rubik's Cube that solves step-by-step on scroll!
+    const rubik = createRubiksCube(cubeSize);
+    const cubeWorldRig = new THREE.Group();
+    cubeWorldRig.add(rubik.cubeRoot);
+    scene.add(cubeWorldRig);
+    const tmpDeckPos = new THREE.Vector3();
+    const tmpDeckQuat = new THREE.Quaternion();
+    const tmpCubeFootPos = new THREE.Vector3();
+    const tmpCubeFootQuat = new THREE.Quaternion();
+    const tmpCubeLocalSpin = new THREE.Quaternion();
+    const tmpCubeSpinEuler = new THREE.Euler();
+
     // Dynamic under-truck PointLights casting warm wheel LED glow onto the road/floor as you scroll
     const frontWheelLight = new THREE.PointLight(0xffb824, 0.35, 4.6, 2);
     frontWheelLight.position.set(-0.88, 0.14, 0.15);
@@ -933,6 +965,47 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
       shadowMesh.scale.set(shS, shS, 1);
       shadowMat.opacity = shadowOpacity * clamp(1 - trickY * 0.58, 0.14, 1);
 
+      // Update valid 3x3 Rubik's Cube solving progress:
+      // 0.00 at Hero (validly scrambled) -> 1.00 as you reach Contact end / Footer (100% SOLVED!)
+      const solveSpan = Math.max(1, m.footer.start - height * 0.35);
+      const cubeProg = clamp(smoothScroll / solveSpan, 0, 1);
+      rubik.setProgress(cubeProg);
+
+      // Keep cube riding & tilting cleanly right on top of the skateboard deck, then
+      // glide into the spotlight pool beside the upright leaning skateboard on Footer!
+      const cubeHover = reducedMotion ? 0 : Math.sin(now * 0.0024) * 0.03;
+      cubeDeckAnchor.position.y = deckTopY + cubeSize * 0.5 + 0.13 + cubeHover;
+      cubeDeckShadow.visible = pFooter < 0.72;
+      cubeShadowMat.opacity = 0.44 * (1 - pFooter);
+
+      board.updateWorldMatrix(true, true);
+      cubeDeckAnchor.getWorldPosition(tmpDeckPos);
+      cubeDeckAnchor.getWorldQuaternion(tmpDeckQuat);
+
+      // Slight continuous yaw while riding so visitors see multiple mixed faces clearly
+      tmpCubeSpinEuler.set(0.08, reducedMotion ? -0.52 : -0.52 + Math.sin(now * 0.0007) * 0.22, 0);
+      tmpCubeLocalSpin.setFromEuler(tmpCubeSpinEuler);
+      tmpDeckQuat.multiply(tmpCubeLocalSpin);
+
+      // Footer showcase position beside the upright leaning birch skateboard
+      tmpCubeFootPos.set(
+        isMobile ? -0.58 : 1.48,
+        isMobile ? -1.42 : -1.04 + cubeHover * 0.85,
+        isMobile ? 0.28 : 0.42
+      );
+      tmpCubeSpinEuler.set(
+        0.44,
+        reducedMotion ? -0.62 : -0.62 + Math.sin(now * 0.0009) * 0.36,
+        0.06
+      );
+      tmpCubeFootQuat.setFromEuler(tmpCubeSpinEuler);
+
+      cubeWorldRig.position.copy(tmpDeckPos).lerp(tmpCubeFootPos, pFooter);
+      cubeWorldRig.quaternion.copy(tmpDeckQuat).slerp(tmpCubeFootQuat, pFooter);
+      const rideCubeScale = scale;
+      const footCubeScale = baseScale * (isMobile ? 0.68 : 1.18);
+      cubeWorldRig.scale.setScalar(lerp(rideCubeScale, footCubeScale, pFooter));
+
       // Spin all 4 wheels + reflections
       for (const w of wheels) w.rotation.z = wheelAngle;
       for (const w of reflectWheels) w.rotation.z = wheelAngle;
@@ -974,6 +1047,9 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
       delete window.__boardTrigger;
       textures.forEach((t) => t.dispose());
       refTex.forEach((t) => t.dispose());
+      rubik.dispose();
+      cubeShadowMat.map?.dispose();
+      cubeShadowMat.dispose();
       shadowTex.dispose();
       envTex.dispose();
       pmrem.dispose();

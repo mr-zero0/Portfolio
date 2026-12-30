@@ -77,7 +77,7 @@ export default function HeroFacePortal({ revealed = true, onPulse }) {
           <div className="face-photo-matte" aria-hidden="true" />
           <div className="face-photo-cap" aria-hidden="true">
             <span className="face-photo-cap__dot" />
-            <span>NOIDA, IN · 5+ YRS</span>
+            <span>5+ YRS · AI &amp; ENG.</span>
           </div>
         </Glass>
       </div>

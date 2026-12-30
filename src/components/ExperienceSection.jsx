@@ -2,7 +2,7 @@ import React from 'react';
 import { Glass } from 'open-glass-ui';
 import { EXPERIENCE } from '../data/portfolio';
 import { CompanyLogo, TechLogo } from './Logos';
-import { Briefcase, Calendar, CheckCircle2, MapPin, Sparkles } from './Icons';
+import { Briefcase, Calendar, CheckCircle2, Sparkles } from './Icons';
 
 /* Flatten résumé engagements into ordered interactive slots so scroll & click stay synced */
 export const FLAT_EXPERIENCE = EXPERIENCE.flatMap((emp) =>
@@ -11,7 +11,6 @@ export const FLAT_EXPERIENCE = EXPERIENCE.flatMap((emp) =>
     company: emp.company,
     companyLogoId: emp.logoId,
     role: emp.title,
-    location: emp.location,
     companyDates: emp.dates,
     accent: emp.accent,
   }))
@@ -93,7 +92,6 @@ export default function ExperienceSection({ activeIdx, onSelect }) {
 
             <div className="exp-card__badges">
               <span className="exp-meta-chip"><Calendar size={11} className="acc" /> {active.dates}</span>
-              <span className="exp-meta-chip"><MapPin size={11} className="acc" /> {active.location}</span>
             </div>
           </div>
 

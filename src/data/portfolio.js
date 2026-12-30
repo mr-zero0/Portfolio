@@ -13,8 +13,6 @@ export const PROFILE = {
   wordmark: 'Mohd Aman',
   title: 'Forward Deployed Engineer',
   company: 'HCLTech',
-  location: 'Meerut, Uttar Pradesh, India',
-  locationShort: 'MEERUT / NOIDA, IN',
   email: 'amanczn@gmail.com',
   phone: '+91-8755428254',
   linkedin: 'https://linkedin.com/in/mrzero0',
@@ -31,7 +29,6 @@ export const EXPERIENCE = [
     id: 'hcltech',
     company: 'HCLTech',
     logoId: 'hcl',
-    location: 'Noida, India',
     title: 'Platform Engineer I | Forward Deployed Engineer',
     dates: 'Jan 2022 – Present',
     accent: '#4db2ff',
@@ -90,7 +87,6 @@ export const EXPERIENCE = [
     id: 'tt-consultants',
     company: 'TT Consultants',
     logoId: 'tt',
-    location: 'India',
     title: 'Patent Research Analyst',
     dates: 'Aug 2020 – Dec 2020',
     accent: '#a78bfa',
@@ -114,7 +110,6 @@ export const EXPERIENCE = [
     id: 'signify',
     company: 'Signify Innovations',
     logoId: 'signify',
-    location: 'India (Philips Lighting)',
     title: 'Intern',
     dates: 'May 2019 – Jul 2019',
     accent: '#38d9f5',
@@ -472,7 +467,7 @@ export const SKILLS = [
 
 export const EDUCATION = {
   degree: 'Bachelor of Technology in Electronics and Communications',
-  school: 'Indian Institute of Information Technology, Una, Himachal Pradesh',
+  school: 'IIIT Una',
   year: 'Graduated 2020',
 };
 

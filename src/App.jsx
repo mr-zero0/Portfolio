@@ -60,7 +60,6 @@ import {
   Layers3,
   LinkedInIcon,
   Mail,
-  MapPin,
   MessageSquare,
   Plug,
   Sparkles,
@@ -1049,7 +1048,7 @@ export default function App() {
             <div className="about-inner">
               <div className="about-top mono-dim">
                 <span><GraduationCap size={12} className="acc" /> (05) EDUCATION &amp; SUMMARY</span>
-                <span><MapPin size={11} className="acc" /> MEERUT → NOIDA, IN</span>
+                <span>5+ YRS EXPERIENCE</span>
               </div>
               <h2 className="about-head">
                 <BlurText
@@ -1307,7 +1306,7 @@ export default function App() {
 
             <div className="footer-bottom">
               <span className="mono-dim">© 2026 {PROFILE.name.toUpperCase()}</span>
-              <span className="mono-dim"><MapPin size={11} className="acc" /> {PROFILE.locationShort}</span>
+              <span className="mono-dim">CUBE STATUS · SOLVED</span>
               <Glass as="span" tone="dark" material="frosted" look={{ blur: 1.0, opacity: 0.55, rim: 1.35 }} className="footer-avail">
                 <i className="footer-sq" /> AVAILABLE FOR NEW ROLES
               </Glass>
@@ -1329,9 +1328,8 @@ export default function App() {
               look={{ blur: 1.15, opacity: lightMode ? 0.62 : 0.48, rim: 1.2, lensing: 1.25 }}
               className="fbot"
             >
-              <span><MapPin size={11} /> {PROFILE.locationShort}</span>
-              <span>SCROLL TO CRUISE · DRAG PROJECTS</span>
-              <span>CLICK OR FLICK BOARD</span>
+              <span>SCROLL TO CRUISE · SOLVE THE CUBE</span>
+              <span>DRAG PROJECTS</span>
               <span className="fbot__avail"><i className="footer-sq" /> AVAILABLE</span>
             </Glass>
           </div>
