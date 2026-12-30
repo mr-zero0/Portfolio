@@ -3,10 +3,10 @@ import { PROFILE } from '../data/portfolio';
 import IntroNoiseField from './IntroNoiseField';
 
 /* Cinematic Three-Acts Preloader inspired by geoffreyheckmann.com/en:
-   - ACT I  (0.00s -> 1.40s): Swirling chaos storm of gossamer orbital threads & ember spatter
-   - ACT II (1.40s -> 2.95s): Bottom-up noise-staggered accretion assembling into sculptural gyroid
-   - HOLD   (2.95s -> 3.55s): Resolved form crystallizes at 100%, amber glow & lamp strike trigger
-   - LIFT   (3.55s -> 4.35s): Seamless upward curtain wipe + storm dispersion straight into live Hero */
+   - ACT I  (0.00s -> 2.20s): Swirling chaos storm of gossamer orbital threads & ember spatter
+   - ACT II (2.20s -> 4.55s): Bottom-up noise-staggered accretion assembling into sculptural gyroid
+   - HOLD   (4.55s -> 5.70s): Resolved form crystallizes at 100%, amber glow & lamp strike trigger
+   - LIFT   (5.70s -> 6.65s): Seamless upward curtain wipe + storm dispersion straight into live Hero */
 export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
   const [phase, setPhase] = useState('noise'); // noise -> form -> hold -> lift -> done
   const [pct, setPct] = useState(0);
@@ -35,10 +35,10 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
     // never swallow the intro on fresh refresh, while still finishing reliably.
     let elapsedMs = 0;
     let lastNow = 0;
-    const noiseEnd = 1450;
-    const totalHoldStart = 3000;
-    const liftStart = 3600;
-    const finishAt = 4350;
+    const noiseEnd = 2200;
+    const totalHoldStart = 4550;
+    const liftStart = 5700;
+    const finishAt = 6650;
 
     let raf = 0;
     let curPhase = 'noise';
@@ -117,7 +117,7 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
 
     raf = requestAnimationFrame(tick);
 
-    // Hard safety net (only fires if rAF completely stalls for 20s)
+    // Hard safety net (only fires if rAF completely stalls for 26s)
     const safety = window.setTimeout(() => {
       if (!doneRef.current) {
         doneRef.current = true;
@@ -126,7 +126,7 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
         onStartRide?.();
         onComplete?.();
       }
-    }, 20000);
+    }, 26000);
 
     return () => {
       cancelAnimationFrame(raf);
