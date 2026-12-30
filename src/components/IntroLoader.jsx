@@ -153,7 +153,7 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
       <div className="intro-loader__top" aria-hidden="true">
         <span className="intro-loader__brand">
           <i className="intro-loader__dot" />
-          {PROFILE.name.toUpperCase()} · PORTFOLIO 2026
+          {PROFILE.name.toUpperCase()} · PORTFOLIO 2027
         </span>
         <span className="intro-loader__count">{padded}%</span>
       </div>

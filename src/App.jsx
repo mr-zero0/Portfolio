@@ -1256,7 +1256,7 @@ export default function App() {
             >
               <span className="contact-status-pill">
                 <i className="hero-live-dot" />
-                <span>OPEN FOR NEW ROLES · 2026</span>
+                <span>OPEN FOR NEW ROLES · 2027</span>
               </span>
               <h2 className="contact-head">
                 <span className="contact-line contact-line--1">Let’s build</span>
@@ -1388,7 +1388,7 @@ export default function App() {
             </div>
 
             <div className="footer-bottom">
-              <span className="mono-dim">© 2026 {PROFILE.name.toUpperCase()}</span>
+              <span className="mono-dim">© 2027 {PROFILE.name.toUpperCase()}</span>
               <Glass as="span" tone="dark" material="frosted" look={{ blur: 1.0, opacity: 0.55, rim: 1.35 }} className="footer-avail">
                 <i className="footer-sq" /> AVAILABLE FOR NEW ROLES
               </Glass>
