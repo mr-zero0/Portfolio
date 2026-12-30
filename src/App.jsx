@@ -122,7 +122,6 @@ export default function App() {
   // Layer refs for zero-React-overhead 60fps damped rAF loop
   const heroLayerRef = useRef(null);
   const scrollProgressRef = useRef(null);
-  const footHudRef = useRef(null);
   const punchLayerRef = useRef(null);
   const expLayerRef = useRef(null);
   const workLayerRef = useRef(null);
@@ -523,12 +522,6 @@ export default function App() {
         lastFooterMount = needFooter;
         setFooterActive(needFooter);
       }
-
-      if (footHudRef.current) {
-        const hudFade = 1 - smoothstep(m.footer.start - h * 0.9, m.footer.start - h * 0.25, sy);
-        footHudRef.current.style.opacity = String(rideReady ? hudFade : 0);
-        footHudRef.current.style.visibility = hudFade > 0.02 && rideReady ? 'visible' : 'hidden';
-      }
     };
 
     raf = requestAnimationFrame(frame);
@@ -536,7 +529,6 @@ export default function App() {
   }, [rideReady]);
 
   const initialHeight = timelineRef.current.totalScroll;
-  const hudTone = lightMode ? 'light' : 'dark';
   const isSmallScreen = vp.w < 640;
 
   return (
@@ -1325,20 +1317,6 @@ export default function App() {
             ready={rideReady}
             onGrabState={setBoardGrabbed}
           />
-
-          <div ref={footHudRef} className={`fbot-wrap ${lightMode ? 'fbot--ink' : ''} ${isFooter ? 'is-footer' : ''}`} aria-hidden="true">
-            <Glass
-              as="div"
-              tone={hudTone}
-              material="clear"
-              look={{ blur: 1.15, opacity: lightMode ? 0.62 : 0.48, rim: 1.2, lensing: 1.25 }}
-              className="fbot"
-            >
-              <span>SCROLL TO CRUISE · SOLVE THE CUBE</span>
-              <span>DRAG PROJECTS</span>
-              <span className="fbot__avail"><i className="footer-sq" /> AVAILABLE</span>
-            </Glass>
-          </div>
         </main>
 
         <ContactDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />

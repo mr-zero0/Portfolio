@@ -2589,37 +2589,6 @@ a {
   box-shadow: 0 0 8px rgba(255, 186, 25, 0.85);
 }
 
-/* Fixed Bottom Liquid Glass HUD Pill */
-.fbot-wrap {
-  position: fixed;
-  left: var(--grid-margin);
-  right: var(--grid-margin);
-  bottom: 12px;
-  z-index: 55;
-  pointer-events: none;
-  transition: opacity 0.32s var(--ease-ui), visibility 0.32s var(--ease-ui);
-}
-.fbot-wrap.is-footer {
-  opacity: 0 !important;
-  visibility: hidden !important;
-}
-.fbot {
-  display: grid;
-  grid-template-columns: 1.2fr 0.8fr 0.7fr;
-  gap: var(--grid-gap);
-  align-items: center;
-  padding: 9px 18px;
-  border-radius: 999px;
-  font: 400 10px/1.2 var(--font-mono);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--color-dim);
-}
-.fbot span { display: inline-flex; align-items: center; gap: 6px; }
-.fbot--ink .fbot { color: var(--color-dim-dark); }
-.fbot__avail { justify-self: end; color: var(--color-accent); }
-.fbot--ink .fbot__avail { color: #a96f00; }
-
 /* Floating Liquid Glass Trick Toast */
 .trick-toast {
   position: fixed;
@@ -3277,14 +3246,6 @@ a {
     gap: 6px;
     padding: 12px 0 max(16px, env(safe-area-inset-bottom));
   }
-
-  .fbot-wrap {
-    left: max(12px, env(safe-area-inset-left));
-    right: max(12px, env(safe-area-inset-right));
-    bottom: max(10px, env(safe-area-inset-bottom));
-  }
-  .fbot { grid-template-columns: 1fr auto; padding: 8px 14px; }
-  .fbot span:nth-child(2) { display: none; }
 
   .drawer__sheet {
     top: max(8px, env(safe-area-inset-top));
