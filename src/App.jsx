@@ -28,6 +28,7 @@ import MaskedPhone from './components/MaskedPhone';
 import ExperienceSection, { FLAT_EXPERIENCE } from './components/ExperienceSection';
 import SkateboardStage from './components/SkateboardStage';
 import CobblestoneWorld from './components/CobblestoneWorld';
+import ChessBackdrop from './components/ChessBackdrop';
 import PosterArt from './components/PosterArt';
 import ContactDrawer from './components/ContactDrawer';
 import ProjectModal from './components/ProjectModal';
@@ -108,6 +109,7 @@ export default function App() {
   const [isFooter, setIsFooter] = useState(false);
   const [boardGrabbed, setBoardGrabbed] = useState(false);
   const [worldActive, setWorldActive] = useState(false);
+  const [footerActive, setFooterActive] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
   const [vp, setVp] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1440,
@@ -290,6 +292,7 @@ export default function App() {
     let lastWorkIdx = 0;
     let lastLight = false;
     let lastFooter = false;
+    let lastFooterMount = false;
     let lastWorld = false;
 
     const frame = (now) => {
@@ -514,6 +517,11 @@ export default function App() {
       if (nextFooter !== lastFooter) {
         lastFooter = nextFooter;
         setIsFooter(nextFooter);
+      }
+      const needFooter = ftIn > 0.01;
+      if (needFooter !== lastFooterMount) {
+        lastFooterMount = needFooter;
+        setFooterActive(needFooter);
       }
 
       if (footHudRef.current) {
@@ -1246,11 +1254,10 @@ export default function App() {
             <div className="footer-scene" aria-hidden="true">
               <div className="footer-scene__glow-left" />
               <div className="footer-scene__spot" />
-              <div className="footer-scene__grid" />
-              <div className="footer-scene__watermark">MOHD AMAN</div>
               <div className="footer-scene__floor" />
-              <div className="footer-scene__board-shadow" />
             </div>
+            <ChessBackdrop active={footerActive} />
+            <div className="footer-chess-scrim" aria-hidden="true" />
             <div className="footer-inner">
               <div className="mono-dim">SESSION’S OVER</div>
               <button
@@ -1306,7 +1313,7 @@ export default function App() {
 
             <div className="footer-bottom">
               <span className="mono-dim">© 2026 {PROFILE.name.toUpperCase()}</span>
-              <span className="mono-dim">CUBE STATUS · SOLVED</span>
+              <span className="mono-dim footer-chess-cap" title="FEN: 5rk1/pp4pp/4p3/2R3Q1/3n4/2q4r/P1P2PPP/5RK1 b - - 0 23">LEVITSKY vs. MARSHALL · 1912 · CUBE SOLVED</span>
               <Glass as="span" tone="dark" material="frosted" look={{ blur: 1.0, opacity: 0.55, rim: 1.35 }} className="footer-avail">
                 <i className="footer-sq" /> AVAILABLE FOR NEW ROLES
               </Glass>
