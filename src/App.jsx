@@ -63,6 +63,7 @@ import {
   LinkedInIcon,
   Mail,
   MessageSquare,
+  Play,
   Plug,
   Sparkles,
   User,
@@ -545,14 +546,11 @@ export default function App() {
   const isSmallScreen = vp.w < 640;
   const isNarrowChess = vp.w < 810;
 
-  const openChessFromHover = useCallback((e) => {
-    if (e?.pointerType === 'touch') return;
-    if (Date.now() < chessCloseGuardRef.current) return;
+  const openChessFromClick = useCallback(() => {
     setChessOpen(true);
   }, []);
 
   const closeChess = useCallback(() => {
-    chessCloseGuardRef.current = Date.now() + 900;
     setChessOpen(false);
   }, []);
 
@@ -1286,14 +1284,19 @@ export default function App() {
             {!isNarrowChess && <ChessBackdrop active={footerActive} dimmed={chessOpen} />}
             <div className="footer-chess-scrim" aria-hidden="true" />
 
-            {/* Desktop hover zone over the 3D chessboard: clean visuals by default; mouse hover opens 2D board on the side */}
+            {/* Desktop hover zone over the 3D chessboard: PLAY appears ONLY while hovering; disappears when cursor leaves; clicking PLAY opens 2D board */}
             {!chessOpen && !isNarrowChess && (
-              <div
-                className="chess-hover-zone"
-                onPointerEnter={openChessFromHover}
-                onMouseEnter={openChessFromHover}
-                aria-hidden="true"
-              />
+              <div className="chess-hover-zone" aria-label="Interactive chessboard">
+                <button
+                  type="button"
+                  className="chess-play-btn"
+                  onClick={openChessFromClick}
+                  aria-label="Play the chess position"
+                >
+                  <Play size={13} fill="currentColor" aria-hidden="true" />
+                  <span>PLAY</span>
+                </button>
+              </div>
             )}
 
             {/* Mobile upper-half scrim to dismiss the half-screen chess sheet */}
