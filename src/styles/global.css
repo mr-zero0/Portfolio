@@ -524,60 +524,94 @@ a {
    STAGE, GRAIN & 3D CANVAS
    ===================================================================== */
 .scroll-spacer { position: relative; width: 100%; pointer-events: none; }
-.stage { position: fixed; inset: 0; overflow: hidden; background: var(--color-stage); }
+.stage { position: fixed; inset: 0; overflow: hidden; background: #0c0c0e; }
 .stage-bg {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #171614 0%, #121110 56%, #0a0909 100%);
+  background:
+    radial-gradient(ellipse 95% 60% at 50% -6%, rgba(44, 52, 82, 0.42) 0%, transparent 62%),
+    linear-gradient(180deg, #131317 0%, #0e0e11 58%, #09090b 100%);
   overflow: hidden;
   pointer-events: none;
 }
 .stage-bg__aurora {
   position: absolute;
   border-radius: 50%;
-  filter: blur(88px);
+  filter: blur(92px);
   will-change: transform, opacity;
 }
 .stage-bg__aurora--a {
-  left: -10vw;
-  top: -12vh;
-  width: min(62vw, 760px);
-  height: min(62vw, 760px);
-  background: radial-gradient(circle, rgba(255, 186, 25, 0.14) 0%, rgba(196, 110, 18, 0.05) 45%, transparent 72%);
-  animation: auroraDriftA 22s ease-in-out infinite alternate;
+  left: -8vw;
+  top: -8vh;
+  width: min(64vw, 820px);
+  height: min(64vw, 820px);
+  background: radial-gradient(circle, rgba(255, 174, 24, 0.24) 0%, rgba(196, 98, 18, 0.09) 44%, transparent 72%);
+  animation: auroraDriftA 20s ease-in-out infinite alternate;
 }
 .stage-bg__aurora--b {
-  right: -12vw;
-  bottom: -14vh;
-  width: min(58vw, 720px);
-  height: min(58vw, 720px);
-  background: radial-gradient(circle, rgba(72, 92, 148, 0.14) 0%, rgba(255, 186, 25, 0.04) 48%, transparent 72%);
-  animation: auroraDriftB 26s ease-in-out infinite alternate;
+  right: -10vw;
+  bottom: -10vh;
+  width: min(62vw, 780px);
+  height: min(62vw, 780px);
+  background: radial-gradient(circle, rgba(64, 112, 224, 0.22) 0%, rgba(92, 68, 168, 0.08) 46%, transparent 72%);
+  animation: auroraDriftB 24s ease-in-out infinite alternate;
+}
+.stage-bg__aurora--c {
+  left: 32vw;
+  bottom: -18vh;
+  width: min(56vw, 720px);
+  height: min(44vw, 480px);
+  background: radial-gradient(ellipse, rgba(255, 186, 25, 0.14) 0%, rgba(34, 168, 154, 0.07) 48%, transparent 74%);
+  animation: auroraDriftC 18s ease-in-out infinite alternate;
+}
+.stage-bg__lines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(90deg, rgba(237, 236, 231, 0.03) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(237, 236, 231, 0.025) 1px, transparent 1px);
+  background-size: 96px 96px;
+  mask-image: radial-gradient(ellipse 88% 82% at 50% 45%, #000 12%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 88% 82% at 50% 45%, #000 12%, transparent 82%);
 }
 .stage-bg__grid {
   position: absolute;
   inset: 0;
-  background-image:
-    radial-gradient(rgba(237, 236, 231, 0.095) 0.9px, transparent 0.9px);
+  background-image: radial-gradient(rgba(255, 224, 160, 0.14) 0.9px, transparent 0.9px);
   background-size: 32px 32px;
-  mask-image: radial-gradient(ellipse 84% 76% at 50% 48%, #000 18%, rgba(0, 0, 0, 0.35) 68%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 84% 76% at 50% 48%, #000 18%, rgba(0, 0, 0, 0.35) 68%, transparent 100%);
-  opacity: 0.65;
+  mask-image: radial-gradient(ellipse 82% 76% at 50% 48%, #000 15%, rgba(0, 0, 0, 0.35) 65%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 82% 76% at 50% 48%, #000 15%, rgba(0, 0, 0, 0.35) 65%, transparent 100%);
+  opacity: 0.72;
+}
+.stage-bg__floor {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -4%;
+  height: 30%;
+  border-top: 1px solid rgba(255, 198, 86, 0.12);
+  background:
+    radial-gradient(ellipse 56% 72% at 50% 0%, rgba(255, 186, 25, 0.13) 0%, transparent 66%),
+    linear-gradient(180deg, rgba(24, 23, 28, 0.62) 0%, rgba(8, 8, 10, 0.94) 100%);
 }
 .stage-bg__vignette {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 82% 72% at 50% 44%, transparent 32%, rgba(8, 8, 7, 0.62) 100%),
-    linear-gradient(180deg, rgba(255, 186, 25, 0.03) 0%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.45) 100%);
+    radial-gradient(ellipse 88% 76% at 50% 42%, transparent 34%, rgba(6, 6, 8, 0.64) 100%),
+    linear-gradient(180deg, rgba(255, 186, 25, 0.04) 0%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.48) 100%);
 }
 @keyframes auroraDriftA {
-  0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 0.72; }
-  100% { transform: translate3d(18vw, 12vh, 0) scale(1.18); opacity: 1; }
+  0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 0.78; }
+  100% { transform: translate3d(16vw, 10vh, 0) scale(1.16); opacity: 1; }
 }
 @keyframes auroraDriftB {
-  0%   { transform: translate3d(0, 0, 0) scale(1.05); opacity: 0.65; }
-  100% { transform: translate3d(-16vw, -10vh, 0) scale(1.2); opacity: 0.95; }
+  0%   { transform: translate3d(0, 0, 0) scale(1.05); opacity: 0.72; }
+  100% { transform: translate3d(-14vw, -8vh, 0) scale(1.18); opacity: 1; }
+}
+@keyframes auroraDriftC {
+  0%   { transform: translate3d(-8vw, 0, 0) scale(0.96); opacity: 0.7; }
+  100% { transform: translate3d(8vw, -4vh, 0) scale(1.14); opacity: 1; }
 }
 .grain-layer { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
 .board-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 42; pointer-events: none; }
@@ -1794,7 +1828,13 @@ a {
    ===================================================================== */
 .layer--stack {
   z-index: 25;
-  background: var(--color-paper);
+  background:
+    radial-gradient(ellipse 68% 58% at 88% 14%, rgba(255, 186, 25, 0.18) 0%, transparent 64%),
+    radial-gradient(ellipse 60% 50% at 8% 92%, rgba(72, 108, 168, 0.11) 0%, transparent 62%),
+    linear-gradient(rgba(12, 12, 11, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(12, 12, 11, 0.04) 1px, transparent 1px),
+    linear-gradient(180deg, #f3f0e8 0%, #eae5d8 100%);
+  background-size: auto, auto, 48px 48px, 48px 48px, auto;
   color: var(--color-ink);
   display: flex;
   align-items: center;
@@ -1875,7 +1915,7 @@ a {
    ===================================================================== */
 .layer--about {
   z-index: 28;
-  background: var(--color-ink);
+  background: #0d0d12;
   color: var(--color-paper);
   display: flex;
   align-items: center;
@@ -1884,7 +1924,10 @@ a {
 .about-backdrop {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 80% 55% at 50% 48%, #5b5649 0%, #2b2923 48%, #10100f 100%);
+  background:
+    radial-gradient(ellipse 55% 48% at 78% 22%, rgba(255, 186, 25, 0.22) 0%, transparent 62%),
+    radial-gradient(ellipse 68% 58% at 18% 24%, rgba(62, 96, 178, 0.24) 0%, transparent 64%),
+    radial-gradient(ellipse 84% 58% at 50% 52%, #4a453c 0%, #222127 52%, #0c0c10 100%);
   will-change: transform;
 }
 .about-ledge {
@@ -1893,15 +1936,17 @@ a {
   right: -8%;
   top: 52%;
   height: 22%;
-  background: linear-gradient(180deg, #9d9687 0%, #7d776a 32%, #292723 36%, #141311 100%);
+  background: linear-gradient(180deg, #ada492 0%, #7d7567 30%, #25242b 38%, #101014 100%);
   transform: rotate(-3.5deg);
-  box-shadow: 0 -40px 120px rgba(0, 0, 0, 0.55);
-  opacity: 0.6;
+  box-shadow: 0 -42px 120px rgba(0, 0, 0, 0.6);
+  opacity: 0.56;
 }
 .about-glow {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(12, 12, 11, 0.72) 0%, rgba(12, 12, 11, 0.15) 45%, rgba(12, 12, 11, 0.88) 100%);
+  background:
+    linear-gradient(125deg, rgba(255, 198, 92, 0.08) 0%, transparent 38%, rgba(72, 118, 214, 0.07) 75%, transparent 100%),
+    linear-gradient(180deg, rgba(10, 10, 14, 0.56) 0%, rgba(12, 12, 16, 0.14) 45%, rgba(8, 8, 12, 0.82) 100%);
 }
 .about-inner {
   position: relative;
@@ -2020,7 +2065,11 @@ a {
    ===================================================================== */
 .layer--faq {
   z-index: 30;
-  background: var(--color-stage);
+  background:
+    radial-gradient(ellipse 64% 52% at 14% 26%, rgba(255, 174, 24, 0.16) 0%, transparent 66%),
+    radial-gradient(ellipse 58% 48% at 88% 72%, rgba(72, 118, 224, 0.2) 0%, transparent 64%),
+    linear-gradient(125deg, transparent 42%, rgba(255, 186, 25, 0.03) 50%, transparent 58%),
+    linear-gradient(180deg, #0f1015 0%, #0b0c10 100%);
   padding: calc(var(--bar-height) + 46px) var(--grid-margin) 0;
   overflow: hidden;
 }
@@ -2077,7 +2126,12 @@ a {
    ===================================================================== */
 .layer--artboard {
   z-index: 32;
-  background: var(--color-stage);
+  background:
+    radial-gradient(circle at 72% 62%, rgba(255, 186, 25, 0.16) 0%, transparent 46%),
+    radial-gradient(ellipse 65% 50% at 16% 24%, rgba(68, 108, 208, 0.17) 0%, transparent 62%),
+    radial-gradient(rgba(237, 236, 231, 0.12) 1px, transparent 1px),
+    linear-gradient(180deg, #121319 0%, #0c0d12 100%);
+  background-size: auto, auto, 28px 28px, auto;
   padding: calc(var(--bar-height) + 34px) var(--grid-margin) 64px;
   display: flex;
   flex-direction: column;
@@ -2251,15 +2305,94 @@ a {
 }
 
 /* =====================================================================
-   10 FOOTER
+   10 FOOTER — Cinematic Architectural Studio Gallery Corner
    ===================================================================== */
 .layer--footer {
   z-index: 36;
-  background: var(--color-stage);
+  background:
+    linear-gradient(180deg, #0d0e14 0%, #111015 58%, #09080a 100%);
   padding: 0 var(--grid-margin);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  overflow: hidden;
+}
+.footer-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.footer-scene__glow-left {
+  position: absolute;
+  left: -12vw;
+  top: 6vh;
+  width: min(68vw, 900px);
+  height: min(68vw, 760px);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 42% 45%, rgba(68, 108, 212, 0.24) 0%, rgba(142, 74, 186, 0.1) 42%, transparent 72%);
+  filter: blur(76px);
+}
+.footer-scene__spot {
+  position: absolute;
+  right: 4vw;
+  top: -12vh;
+  width: min(56vw, 780px);
+  height: 112vh;
+  background:
+    conic-gradient(from 160deg at 64% 0%, transparent 0deg, rgba(255, 214, 118, 0.22) 16deg, rgba(255, 174, 34, 0.08) 32deg, transparent 48deg);
+  filter: blur(28px);
+}
+.footer-scene__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    radial-gradient(rgba(255, 224, 160, 0.13) 0.9px, transparent 0.9px);
+  background-size: 110px 110px, 110px 110px, 34px 34px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.45) 68%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.45) 68%, transparent 100%);
+}
+.footer-scene__watermark {
+  position: absolute;
+  left: -2vw;
+  right: -2vw;
+  bottom: 20vh;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(5.6rem, 19vw, 18rem);
+  letter-spacing: -0.055em;
+  line-height: 0.85;
+  text-align: center;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 224, 160, 0.065);
+  user-select: none;
+}
+.footer-scene__floor {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: 0;
+  height: 27vh;
+  border-top: 1px solid rgba(255, 198, 92, 0.2);
+  background:
+    radial-gradient(ellipse 42% 85% at 74% 0%, rgba(255, 194, 62, 0.26) 0%, rgba(255, 164, 24, 0.08) 44%, transparent 74%),
+    radial-gradient(ellipse 48% 80% at 24% 0%, rgba(68, 108, 212, 0.16) 0%, transparent 68%),
+    linear-gradient(180deg, rgba(28, 25, 22, 0.74) 0%, rgba(8, 8, 10, 0.96) 100%);
+}
+.footer-scene__board-shadow {
+  position: absolute;
+  right: 11.5vw;
+  bottom: 13vh;
+  width: min(26vw, 310px);
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.34) 48%, transparent 74%);
+  filter: blur(12px);
 }
 .footer-inner {
   margin-top: 23vh;
@@ -3000,6 +3133,10 @@ a {
   .contact-cta { min-height: 46px; }
 
   .footer-inner { margin-top: 14vh; }
+  .footer-scene__spot { right: -16vw; width: 92vw; }
+  .footer-scene__watermark { bottom: 26vh; font-size: clamp(3.6rem, 18vw, 6.2rem); }
+  .footer-scene__floor { height: 22vh; }
+  .footer-scene__board-shadow { right: 8vw; bottom: 11vh; width: 140px; height: 28px; }
   .footer-email { font-size: clamp(1.5rem, 7.6vw, 2.4rem); margin: 10px 0 26px; }
   .footer-cols { grid-template-columns: 1fr; gap: 16px; }
   .footer-bottom {

@@ -577,17 +577,20 @@ export default function App() {
           <div className="stage-bg" aria-hidden="true">
             <div className="stage-bg__aurora stage-bg__aurora--a" />
             <div className="stage-bg__aurora stage-bg__aurora--b" />
+            <div className="stage-bg__aurora stage-bg__aurora--c" />
+            <div className="stage-bg__lines" />
             <div className="stage-bg__grid" />
+            <div className="stage-bg__floor" />
             <div className="stage-bg__vignette" />
           </div>
 
           <div className="grain-layer" aria-hidden="true">
             <Noise
-              opacity={isSmallScreen ? 0.05 : 0.07}
+              opacity={isSmallScreen ? 0.032 : 0.045}
               size={1}
-              fps={isSmallScreen ? 10 : 18}
+              fps={isSmallScreen ? 8 : 16}
               blendMode="overlay"
-              contrast={0.75}
+              contrast={0.62}
               colored={false}
             />
           </div>
@@ -1178,8 +1181,16 @@ export default function App() {
             </Glass>
           </section>
 
-          {/* 10 FOOTER */}
+          {/* 10 FOOTER — Cinematic Architectural Gallery Corner */}
           <section ref={footerLayerRef} className="layer layer--footer" style={{ opacity: 0, visibility: 'hidden' }}>
+            <div className="footer-scene" aria-hidden="true">
+              <div className="footer-scene__glow-left" />
+              <div className="footer-scene__spot" />
+              <div className="footer-scene__grid" />
+              <div className="footer-scene__watermark">MOHD AMAN</div>
+              <div className="footer-scene__floor" />
+              <div className="footer-scene__board-shadow" />
+            </div>
             <div className="footer-inner">
               <div className="mono-dim">SESSION’S OVER</div>
               <button
