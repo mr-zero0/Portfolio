@@ -160,7 +160,7 @@ export default function TopBar({ lightMode, isFooter, visible, activeId, onJump,
                   <CompanyLogo id="hcl" size={16} />
                   <span>·</span>
                   <CompanyLogo id="db" size={15} />
-                  <span>HCLTECH · DEUTSCHE BANK</span>
+                  <span>DEUTSCHE BANK</span>
                 </div>
                 <div className="tb-meta tb-dim">5+ YRS SOFTWARE &amp; AI ENG.</div>
               </div>

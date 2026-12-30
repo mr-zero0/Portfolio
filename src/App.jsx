@@ -732,8 +732,8 @@ export default function App() {
                 <CompanyLogo id="db" size={16} />
                 <span className="mono-dim">DEUTSCHE BANK</span>
                 <span className="mono-dim">·</span>
-                <CompanyLogo id="hcl" size={16} />
-                <span className="mono-dim">HCLTECH AIFORCE</span>
+                <CompanyLogo id="hcl" size={15} />
+                <CompanyLogo id="aiforce" size={17} />
                 <span className="mono-dim hide-sm">·</span>
                 <CompanyLogo id="keysight" size={16} className="hide-sm" />
                 <span className="mono-dim hide-sm">KEYSIGHT</span>
@@ -1117,11 +1117,12 @@ export default function App() {
                   <div className="about-spec-row">
                     <span className="mono-dim"><Building2 size={11} className="acc" /> EXPERIENCE TIMELINE</span>
                     <div className="about-org-logos">
-                      <span className="about-org-pill" title="HCLTech"><CompanyLogo id="hcl" size={16} /></span>
+                      <span className="about-org-pill" title="HCLTech"><CompanyLogo id="hcl" size={15} /></span>
+                      <span className="about-org-pill" title="HCLTech AI Force"><CompanyLogo id="aiforce" size={16} /></span>
                       <span className="about-org-pill" title="Deutsche Bank"><CompanyLogo id="db" size={16} /></span>
-                      <span className="about-org-pill" title="Keysight"><CompanyLogo id="keysight" size={16} /></span>
-                      <span className="about-org-pill" title="TT Consultants"><CompanyLogo id="tt" size={16} /></span>
-                      <span className="about-org-pill" title="Signify"><CompanyLogo id="signify" size={16} /></span>
+                      <span className="about-org-pill" title="Keysight Technologies"><CompanyLogo id="keysight" size={16} /></span>
+                      <span className="about-org-pill" title="TT Consultants Pvt. Ltd."><CompanyLogo id="tt" size={16} compact /></span>
+                      <span className="about-org-pill" title="Signify Innovations Pvt. Ltd."><CompanyLogo id="signify" size={16} compact /></span>
                     </div>
                   </div>
                 </Glass>

@@ -30,11 +30,12 @@ export default function ExperienceSection({ activeIdx, onSelect }) {
         <div className="exp-employers" aria-label="Companies worked with">
           <span className="mono-dim hide-sm">ORGANIZATIONS</span>
           <div className="exp-logo-strip">
-            <span className="exp-logo-pill" title="HCLTech"><CompanyLogo id="hcl" size={18} /></span>
-            <span className="exp-logo-pill" title="Deutsche Bank"><CompanyLogo id="db" size={18} /></span>
-            <span className="exp-logo-pill" title="Keysight Technologies"><CompanyLogo id="keysight" size={18} /></span>
-            <span className="exp-logo-pill" title="TT Consultants"><CompanyLogo id="tt" size={18} /></span>
-            <span className="exp-logo-pill" title="Signify Innovations"><CompanyLogo id="signify" size={18} /></span>
+            <span className="exp-logo-pill" title="HCLTech"><CompanyLogo id="hcl" size={16} /></span>
+            <span className="exp-logo-pill" title="HCLTech AI Force"><CompanyLogo id="aiforce" size={16} /></span>
+            <span className="exp-logo-pill" title="Deutsche Bank"><CompanyLogo id="db" size={17} /></span>
+            <span className="exp-logo-pill" title="Keysight Technologies"><CompanyLogo id="keysight" size={17} /></span>
+            <span className="exp-logo-pill" title="TT Consultants Pvt. Ltd."><CompanyLogo id="tt" size={16} compact /></span>
+            <span className="exp-logo-pill" title="Signify Innovations Pvt. Ltd."><CompanyLogo id="signify" size={16} compact /></span>
           </div>
         </div>
       </div>
@@ -53,7 +54,7 @@ export default function ExperienceSection({ activeIdx, onSelect }) {
                 className={`exp-tab ${isSel ? 'is-active' : ''}`}
                 onClick={() => onSelect(idx)}
               >
-                <CompanyLogo id={item.logoId} size={22} />
+                <CompanyLogo id={item.logoId} size={22} compact />
                 <div className="exp-tab__meta">
                   <span className="exp-tab__name">{item.client}</span>
                   <span className="exp-tab__sub">{item.sub}</span>
@@ -76,11 +77,12 @@ export default function ExperienceSection({ activeIdx, onSelect }) {
         >
           <div className="exp-card__top">
             <div className="exp-card__brand">
-              <CompanyLogo id={active.logoId} size={34} />
+              <CompanyLogo id={active.logoId} size={active.logoId === 'tt' || active.logoId === 'signify' ? 28 : 34} />
               {active.companyLogoId !== active.logoId && (
                 <>
                   <span className="exp-card__via mono-dim">VIA</span>
-                  <CompanyLogo id={active.companyLogoId} size={22} />
+                  <CompanyLogo id={active.companyLogoId} size={20} />
+                  {active.id === 'db-compliance' && <CompanyLogo id="aiforce" size={20} />}
                 </>
               )}
               <div className="exp-card__titles">
