@@ -35,6 +35,7 @@ export {
   MessageSquare,
   Network,
   Phone,
+  Play,
   Plug,
   Rocket,
   Send,

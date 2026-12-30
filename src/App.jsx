@@ -63,6 +63,7 @@ import {
   LinkedInIcon,
   Mail,
   MessageSquare,
+  Play,
   Plug,
   Sparkles,
   User,
@@ -1268,20 +1269,19 @@ export default function App() {
             {!isSmallScreen && <ChessBackdrop active={footerActive} dimmed={chessOpen} />}
             <div className="footer-chess-scrim" aria-hidden="true" />
 
-            {/* Subtle hover zone directly over the 3D chessboard to transform into playable 2D board */}
-            {!chessOpen && (
-              <button
-                type="button"
-                className="chess-hover-zone"
-                onMouseEnter={() => { if (window.innerWidth >= 810) setChessOpen(true); }}
-                onClick={() => setChessOpen(true)}
-                aria-label="Open interactive chessboard — Can you find the best move?"
-              >
-                <span className="chess-hover-cue">
-                  <i className="chess-cue-dot" />
-                  <span>{isSmallScreen ? 'TAP TO PLAY →' : 'HOVER TO PLAY →'}</span>
-                </span>
-              </button>
+            {/* Hover zone over 3D chessboard: PLAY button appears ONLY on hover; clicking PLAY hides 3D and opens 2D to the side */}
+            {!chessOpen && !isSmallScreen && (
+              <div className="chess-hover-zone" aria-label="Interactive chessboard">
+                <button
+                  type="button"
+                  className="chess-play-btn"
+                  onClick={() => setChessOpen(true)}
+                  aria-label="Play the chess position"
+                >
+                  <Play size={12} fill="currentColor" aria-hidden="true" />
+                  <span>PLAY</span>
+                </button>
+              </div>
             )}
 
             <div className={`footer-layout ${chessOpen ? 'is-open' : ''}`}>
@@ -1338,11 +1338,25 @@ export default function App() {
                 </div>
               </div>
 
-              {/* 2D board stays dormant/tilted on mobile (zero WebGL!) and smoothly unfolds into play on hover/tap */}
+              {/* 2D board stays hidden on desktop until PLAY is clicked; on mobile, CSS-3D tilted board sits in-flow with a PLAY trigger */}
               <div
                 className={`footer-chess-slot ${chessOpen ? 'is-open' : ''}`}
-                onClick={() => { if (!chessOpen) setChessOpen(true); }}
+                onClick={() => { if (isSmallScreen && !chessOpen) setChessOpen(true); }}
               >
+                {isSmallScreen && !chessOpen && (
+                  <button
+                    type="button"
+                    className="chess-play-btn chess-play-btn--mobile"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setChessOpen(true);
+                    }}
+                    aria-label="Play the chess position"
+                  >
+                    <Play size={12} fill="currentColor" aria-hidden="true" />
+                    <span>PLAY</span>
+                  </button>
+                )}
                 <InteractiveChess onClose={chessOpen ? () => setChessOpen(false) : null} />
               </div>
             </div>
