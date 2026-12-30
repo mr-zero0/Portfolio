@@ -2426,11 +2426,6 @@ a {
     linear-gradient(180deg, rgba(9, 10, 15, 0.78) 0%, rgba(9, 10, 15, 0.42) 32%, rgba(9, 9, 12, 0.04) 56%, rgba(7, 7, 9, 0.78) 100%);
   pointer-events: none;
 }
-.footer-chess-cap {
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  opacity: 0.85;
-}
 .layer--footer .footer-scene__floor {
   border-top: none;
   background:

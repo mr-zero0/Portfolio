@@ -1313,7 +1313,6 @@ export default function App() {
 
             <div className="footer-bottom">
               <span className="mono-dim">© 2026 {PROFILE.name.toUpperCase()}</span>
-              <span className="mono-dim footer-chess-cap" title="FEN: 5rk1/pp4pp/4p3/2R3Q1/3n4/2q4r/P1P2PPP/5RK1 b - - 0 23">LEVITSKY vs. MARSHALL · 1912</span>
               <Glass as="span" tone="dark" material="frosted" look={{ blur: 1.0, opacity: 0.55, rim: 1.35 }} className="footer-avail">
                 <i className="footer-sq" /> AVAILABLE FOR NEW ROLES
               </Glass>
