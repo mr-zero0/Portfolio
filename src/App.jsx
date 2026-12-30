@@ -63,7 +63,6 @@ import {
   LinkedInIcon,
   Mail,
   MessageSquare,
-  Play,
   Plug,
   Sparkles,
   User,
@@ -142,6 +141,7 @@ export default function App() {
   const footerLayerRef = useRef(null);
   const footerMailArrowRef = useRef(null);
   const footerMailTxtRef = useRef(null);
+  const chessCloseGuardRef = useRef(0);
   const dragStateRef = useRef({ active: false, startX: 0, startClientY: 0, startY: 0, moved: 0, axis: null });
 
   const trailImages = useMemo(() => makeTrailImages(), []);
@@ -491,6 +491,7 @@ export default function App() {
         artboardLayerRef.current.style.opacity = String(abVis);
         artboardLayerRef.current.style.visibility = abVis > 0.004 ? 'visible' : 'hidden';
         artboardLayerRef.current.style.pointerEvents = abVis > 0.4 ? 'auto' : 'none';
+        artboardLayerRef.current.classList.toggle('is-in', abVis > 0.14);
       }
       if (pxCounterRef.current) {
         pxCounterRef.current.textContent = `${Math.round(sy).toLocaleString()} px`;
@@ -542,6 +543,18 @@ export default function App() {
 
   const initialHeight = timelineRef.current.totalScroll;
   const isSmallScreen = vp.w < 640;
+  const isNarrowChess = vp.w < 810;
+
+  const openChessFromHover = useCallback((e) => {
+    if (e?.pointerType === 'touch') return;
+    if (Date.now() < chessCloseGuardRef.current) return;
+    setChessOpen(true);
+  }, []);
+
+  const closeChess = useCallback(() => {
+    chessCloseGuardRef.current = Date.now() + 900;
+    setChessOpen(false);
+  }, []);
 
   return (
     <ClickSpark
@@ -1202,19 +1215,23 @@ export default function App() {
 
             <div className="ab-body">
               <div className="ab-copy">
+                <span className="ab-eyebrow mono-acc">
+                  <Sparkles size={11} />
+                  <span>PLAY + BUILD · PHILOSOPHY</span>
+                </span>
                 <h2 className="ab-head">
-                  A skateboard has<br />
-                  nothing to do with<br />
-                  agentic AI.
+                  <span className="ab-head__line">Play is just</span>
+                  <span className="ab-head__line"><em className="ab-head__serif">debugging</em></span>
+                  <span className="ab-head__line">in disguise.</span>
                 </h2>
                 <p className="ab-sub">
-                  You played with one for <span ref={pxCounterRef} className="acc">0 px</span> anyway. And<br />
-                  looked through my résumé on the way.
+                  You came for the résumé —<br />
+                  and stayed <span ref={pxCounterRef} className="acc ab-px">0 px</span> for the craft.
                 </p>
               </div>
 
               <div className="ab-sel-box" aria-hidden="true">
-                <span className="ab-sel-tag"><Layers3 size={11} /> SKATEBOARD · 3D LAYER</span>
+                <span className="ab-sel-tag"><Layers3 size={11} /> PLAY + BUILD · 3D LAYER</span>
                 <span className="ab-handle ab-handle--tl" />
                 <span className="ab-handle ab-handle--tr" />
                 <span className="ab-handle ab-handle--bl" />
@@ -1265,23 +1282,28 @@ export default function App() {
               <div className="footer-scene__floor" />
             </div>
 
-            {/* Desktop real WebGL 3D Staunton board (zero WebGL mounted on mobile to prevent VRAM crash) */}
-            {!isSmallScreen && <ChessBackdrop active={footerActive} dimmed={chessOpen} />}
+            {/* Desktop real WebGL 3D Staunton board — disappears instantly when 2D board opens */}
+            {!isNarrowChess && <ChessBackdrop active={footerActive} dimmed={chessOpen} />}
             <div className="footer-chess-scrim" aria-hidden="true" />
 
-            {/* Hover zone over 3D chessboard: PLAY button appears ONLY on hover; clicking PLAY hides 3D and opens 2D to the side */}
-            {!chessOpen && !isSmallScreen && (
-              <div className="chess-hover-zone" aria-label="Interactive chessboard">
-                <button
-                  type="button"
-                  className="chess-play-btn"
-                  onClick={() => setChessOpen(true)}
-                  aria-label="Play the chess position"
-                >
-                  <Play size={12} fill="currentColor" aria-hidden="true" />
-                  <span>PLAY</span>
-                </button>
-              </div>
+            {/* Desktop hover zone over the 3D chessboard: clean visuals by default; mouse hover opens 2D board on the side */}
+            {!chessOpen && !isNarrowChess && (
+              <div
+                className="chess-hover-zone"
+                onPointerEnter={openChessFromHover}
+                onMouseEnter={openChessFromHover}
+                aria-hidden="true"
+              />
+            )}
+
+            {/* Mobile upper-half scrim to dismiss the half-screen chess sheet */}
+            {chessOpen && isNarrowChess && (
+              <button
+                type="button"
+                className="chess-mobile-scrim"
+                onClick={closeChess}
+                aria-label="Close chessboard"
+              />
             )}
 
             <div className={`footer-layout ${chessOpen ? 'is-open' : ''}`}>
@@ -1338,26 +1360,13 @@ export default function App() {
                 </div>
               </div>
 
-              {/* 2D board stays hidden on desktop until PLAY is clicked; on mobile, CSS-3D tilted board sits in-flow with a PLAY trigger */}
+              {/* Laptop: hidden until mouse hover opens it cleanly to the side; Mobile: tilted 3D board opens half-screen sheet on touch */}
               <div
                 className={`footer-chess-slot ${chessOpen ? 'is-open' : ''}`}
-                onClick={() => { if (isSmallScreen && !chessOpen) setChessOpen(true); }}
+                onClick={() => { if (isNarrowChess && !chessOpen) setChessOpen(true); }}
               >
-                {isSmallScreen && !chessOpen && (
-                  <button
-                    type="button"
-                    className="chess-play-btn chess-play-btn--mobile"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setChessOpen(true);
-                    }}
-                    aria-label="Play the chess position"
-                  >
-                    <Play size={12} fill="currentColor" aria-hidden="true" />
-                    <span>PLAY</span>
-                  </button>
-                )}
-                <InteractiveChess onClose={chessOpen ? () => setChessOpen(false) : null} />
+                {chessOpen && isNarrowChess && <span className="chess-sheet-handle" aria-hidden="true" />}
+                <InteractiveChess onClose={chessOpen ? closeChess : null} />
               </div>
             </div>
 

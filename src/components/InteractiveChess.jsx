@@ -301,8 +301,8 @@ export default function InteractiveChess({ onClose }) {
           <span>{statusNote || 'Can you find the best move here?'}</span>
         </span>
         {onClose && (
-          <button type="button" className="chess-close-btn" onClick={onClose} aria-label="Back to 3D view">
-            3D ×
+          <button type="button" className="chess-close-btn" onClick={onClose} aria-label="Close chessboard">
+            CLOSE ×
           </button>
         )}
       </div>

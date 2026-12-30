@@ -1190,6 +1190,7 @@ export default function ChessBackdrop({ active, dimmed = false }) {
     <canvas
       ref={ref}
       className={`chess-backdrop-canvas ${dimmed ? 'is-dimmed' : ''}`}
+      style={{ display: dimmed ? 'none' : 'block' }}
       aria-hidden="true"
     />
   );
