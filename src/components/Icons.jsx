@@ -18,6 +18,8 @@ export {
   Cpu,
   Database,
   ExternalLink,
+  Eye,
+  EyeOff,
   FileText,
   Gamepad2,
   GitBranch,

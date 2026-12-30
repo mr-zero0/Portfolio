@@ -22,6 +22,8 @@ import IntroLoader from './components/IntroLoader';
 import TopBar from './components/TopBar';
 import ChapterRail from './components/ChapterRail';
 import HeroFacePortal from './components/HeroFacePortal';
+import HeroDeskLamp from './components/HeroDeskLamp';
+import MaskedPhone from './components/MaskedPhone';
 import ExperienceSection, { FLAT_EXPERIENCE } from './components/ExperienceSection';
 import SkateboardStage from './components/SkateboardStage';
 import CobblestoneWorld from './components/CobblestoneWorld';
@@ -34,7 +36,6 @@ import ImageTrail from './components/reactbits/ImageTrail';
 import ClickSpark from './components/reactbits/ClickSpark';
 import Magnet from './components/reactbits/Magnet';
 import BlurText from './components/reactbits/BlurText';
-import DecryptedText from './components/reactbits/DecryptedText';
 import { animateArrow, resetArrow, scrambleText } from './utils/scramble';
 import {
   ArrowUpRight,
@@ -60,7 +61,6 @@ import {
   Mail,
   MapPin,
   MessageSquare,
-  Phone,
   Plug,
   Sparkles,
   User,
@@ -106,7 +106,6 @@ export default function App() {
   const [lightMode, setLightMode] = useState(false);
   const [isFooter, setIsFooter] = useState(false);
   const [boardGrabbed, setBoardGrabbed] = useState(false);
-  const [trickToast, setTrickToast] = useState(null);
   const [worldActive, setWorldActive] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
   const [vp, setVp] = useState(() => ({
@@ -136,7 +135,6 @@ export default function App() {
   const pxCounterRef = useRef(null);
   const contactLayerRef = useRef(null);
   const footerLayerRef = useRef(null);
-  const toastTimerRef = useRef(0);
   const footerMailArrowRef = useRef(null);
   const footerMailTxtRef = useRef(null);
   const dragStateRef = useRef({ active: false, startX: 0, startClientY: 0, startY: 0, moved: 0, axis: null });
@@ -156,12 +154,6 @@ export default function App() {
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, []);
-
-  const handleTrick = useCallback((name) => {
-    window.clearTimeout(toastTimerRef.current);
-    setTrickToast({ name, id: Date.now() });
-    toastTimerRef.current = window.setTimeout(() => setTrickToast(null), 1150);
   }, []);
 
   const handleStrike = useCallback(() => {
@@ -297,25 +289,27 @@ export default function App() {
       }
 
       // 02 PUNCH
-      const pIn = smoothstep(m.punch.start - 240, m.punch.start + 180, sy);
-      const pOut = smoothstep(m.punch.end - 220, m.punch.end + 180, sy);
+      const pIn = smoothstep(m.punch.start - 180, m.punch.start + 180, sy);
+      const pOut = smoothstep(m.punch.end - 440, m.punch.end - 110, sy);
       const pVis = pIn * (1 - pOut);
       if (punchLayerRef.current) {
         punchLayerRef.current.style.opacity = String(pVis);
         punchLayerRef.current.style.visibility = pVis > 0.004 ? 'visible' : 'hidden';
+        punchLayerRef.current.classList.toggle('is-in', pVis > 0.32);
         const lift = (1 - pIn) * 42 - pOut * 42;
         punchLayerRef.current.style.transform = `translate3d(0, ${lift.toFixed(1)}px, 0) scale(${(0.95 + pIn * 0.05).toFixed(3)})`;
       }
 
       // 03 EXPERIENCE — Scroll-synced résumé dossier with real company logos
-      const eIn = smoothstep(m.experience.start - 240, m.experience.start + 200, sy);
-      const eOut = smoothstep(m.experience.end - 200, m.experience.end + 180, sy);
+      const eIn = smoothstep(m.experience.start - 60, m.experience.start + 180, sy);
+      const eOut = smoothstep(m.experience.end - 260, m.experience.end + 120, sy);
       const eVis = eIn * (1 - eOut);
       const eProg = segProgress(sy, m.experience);
       if (expLayerRef.current) {
         expLayerRef.current.style.opacity = String(eVis);
         expLayerRef.current.style.visibility = eVis > 0.004 ? 'visible' : 'hidden';
         expLayerRef.current.style.pointerEvents = eVis > 0.4 ? 'auto' : 'none';
+        expLayerRef.current.classList.toggle('is-in', eVis > 0.28);
       }
       if (eVis > 0.25) {
         const nextExp = clamp(Math.floor(eProg * FLAT_EXPERIENCE.length), 0, FLAT_EXPERIENCE.length - 1);
@@ -412,6 +406,7 @@ export default function App() {
         aboutLayerRef.current.style.opacity = String(aVis);
         aboutLayerRef.current.style.visibility = aVis > 0.004 ? 'visible' : 'hidden';
         aboutLayerRef.current.style.pointerEvents = aVis > 0.4 ? 'auto' : 'none';
+        aboutLayerRef.current.classList.toggle('is-in', aVis > 0.25);
       }
       if (aboutPhotoRef.current) {
         const aProg = segProgress(sy, m.about);
@@ -427,6 +422,7 @@ export default function App() {
         faqLayerRef.current.style.opacity = String(fVis);
         faqLayerRef.current.style.visibility = fVis > 0.004 ? 'visible' : 'hidden';
         faqLayerRef.current.style.pointerEvents = fVis > 0.4 ? 'auto' : 'none';
+        faqLayerRef.current.classList.toggle('is-in', fVis > 0.25);
       }
       if (faqInnerRef.current) {
         const maxShift = Math.max(0, faqInnerRef.current.scrollHeight - h * 0.68);
@@ -447,13 +443,14 @@ export default function App() {
       }
 
       // 09 CONTACT — Cobblestone world finale
-      const cIn = smoothstep(m.contact.start - 260, m.contact.start + 220, sy);
-      const cOut = smoothstep(m.contact.end - 620, m.contact.end - 160, sy);
+      const cIn = smoothstep(m.contact.start - 180, m.contact.start + 200, sy);
+      const cOut = smoothstep(m.contact.end - 500, m.contact.end - 110, sy);
       const cVis = cIn * (1 - cOut);
       if (contactLayerRef.current) {
         contactLayerRef.current.style.opacity = String(cVis);
         contactLayerRef.current.style.visibility = cVis > 0.004 ? 'visible' : 'hidden';
         contactLayerRef.current.style.pointerEvents = cVis > 0.4 ? 'auto' : 'none';
+        contactLayerRef.current.classList.toggle('is-in', cVis > 0.25);
       }
       const needWorld = cVis > 0.01;
       if (needWorld !== lastWorld) {
@@ -462,7 +459,7 @@ export default function App() {
       }
 
       // 10 FOOTER
-      const ftIn = smoothstep(m.footer.start - 420, m.footer.end - h - 20, sy);
+      const ftIn = smoothstep(m.footer.start - 180, m.footer.end - h - 20, sy);
       if (footerLayerRef.current) {
         footerLayerRef.current.style.opacity = String(ftIn);
         footerLayerRef.current.style.visibility = ftIn > 0.004 ? 'visible' : 'hidden';
@@ -475,8 +472,9 @@ export default function App() {
       }
 
       if (footHudRef.current) {
-        const hudFade = 1 - smoothstep(m.footer.start - 500, m.footer.start - 120, sy);
+        const hudFade = 1 - smoothstep(m.footer.start - h * 0.9, m.footer.start - h * 0.25, sy);
         footHudRef.current.style.opacity = String(rideReady ? hudFade : 0);
+        footHudRef.current.style.visibility = hudFade > 0.02 && rideReady ? 'visible' : 'hidden';
       }
     };
 
@@ -531,7 +529,12 @@ export default function App() {
         />
 
         <main className="stage" id="top">
-          <div className="stage-bg" aria-hidden="true" />
+          <div className="stage-bg" aria-hidden="true">
+            <div className="stage-bg__aurora stage-bg__aurora--a" />
+            <div className="stage-bg__aurora stage-bg__aurora--b" />
+            <div className="stage-bg__grid" />
+            <div className="stage-bg__vignette" />
+          </div>
 
           <div className="grain-layer" aria-hidden="true">
             <Noise
@@ -597,11 +600,7 @@ export default function App() {
                 <HeroFacePortal revealed={rideReady} onPulse={handleFacePulse} />
               </div>
             </div>
-            <div className="hero-wordmark-mask">
-              <h1 className={`hero-wordmark ${rideReady ? 'is-lit' : ''}`} aria-label={PROFILE.wordmark}>
-                {PROFILE.wordmark}
-              </h1>
-            </div>
+            <HeroDeskLamp text={PROFILE.wordmark} ready={rideReady} />
             <button
               type="button"
               className="hero-scroll-cue hero-stagger hero-stagger--4"
@@ -617,7 +616,9 @@ export default function App() {
           <section ref={punchLayerRef} className="layer layer--punch" style={{ opacity: 0, visibility: 'hidden' }}>
             <div className="punch-wrap">
               <h2 className="punch-quote">
-                <span className="acc">“</span>40% faster workflows.<span className="acc">”</span>
+                <span className="punch-word punch-word--1"><span className="acc">“</span><span className="punch-shimmer">40%</span></span>{' '}
+                <span className="punch-word punch-word--2">faster</span>{' '}
+                <span className="punch-word punch-word--3">workflows.<span className="acc">”</span></span>
               </h2>
               <Glass
                 as="div"
@@ -1064,13 +1065,24 @@ export default function App() {
             </div>
           </section>
 
-          {/* 09 CONTACT — Cobblestone World Finale */}
+          {/* 09 CONTACT — Golden-Hour Cobblestone World Finale */}
           <section ref={contactLayerRef} className="layer layer--contact" style={{ opacity: 0, visibility: 'hidden' }}>
             <CobblestoneWorld active={worldActive} />
             <div className="world-scrim" aria-hidden="true" />
-            <div className="contact-inner">
+            <Glass
+              as="div"
+              tone="dark"
+              material="clear"
+              look={{ blur: 0.72, opacity: 0.24, rim: 1.25, highlight: 1.15 }}
+              className="contact-inner"
+            >
+              <span className="contact-status-pill">
+                <i className="hero-live-dot" />
+                <span>OPEN FOR NEW ROLES · 2026</span>
+              </span>
               <h2 className="contact-head">
-                Let’s build<br />something real.
+                <span className="contact-line contact-line--1">Let’s build</span>
+                <span className="contact-line contact-line--2">something <span className="contact-gold">real.</span></span>
               </h2>
               <p className="contact-sub">
                 Tell me about your team or problem.<br />
@@ -1082,7 +1094,7 @@ export default function App() {
                   <span>START A CONVERSATION →</span>
                 </button>
               </Magnet>
-            </div>
+            </Glass>
           </section>
 
           {/* 10 FOOTER */}
@@ -1131,9 +1143,7 @@ export default function App() {
                     <a href={PROFILE.hackerearth} target="_blank" rel="noreferrer" className="footer-pill">
                       <HackerEarthIcon size={13} /><span>HACKEREARTH</span><ArrowUpRight size={11} />
                     </a>
-                    <a href={`tel:${PROFILE.phone}`} className="footer-pill">
-                      <Phone size={13} /><span>{PROFILE.phone}</span>
-                    </a>
+                    <MaskedPhone phone={PROFILE.phone} tone="dark" className="footer-pill" />
                     <a href={PROFILE.resume} target="_blank" rel="noreferrer" className="footer-pill footer-pill--acc">
                       <FileText size={13} /><span>RÉSUMÉ PDF</span><ArrowUpRight size={11} />
                     </a>
@@ -1155,31 +1165,10 @@ export default function App() {
           <SkateboardStage
             timelineRef={timelineRef}
             ready={rideReady}
-            onTrick={handleTrick}
             onGrabState={setBoardGrabbed}
           />
 
-          {trickToast && (
-            <Glass
-              key={trickToast.id}
-              as="div"
-              tone="dark"
-              material="frosted"
-              look={{ blur: 1.2, opacity: 0.85, rim: 1.4 }}
-              className="trick-toast"
-              aria-live="polite"
-            >
-              <Sparkles size={12} />
-              <DecryptedText
-                text={trickToast.name.toUpperCase()}
-                animateOn="view"
-                speed={28}
-                maxIterations={5}
-              />
-            </Glass>
-          )}
-
-          <div ref={footHudRef} className={`fbot-wrap ${lightMode ? 'fbot--ink' : ''}`} aria-hidden="true">
+          <div ref={footHudRef} className={`fbot-wrap ${lightMode ? 'fbot--ink' : ''} ${isFooter ? 'is-footer' : ''}`} aria-hidden="true">
             <Glass
               as="div"
               tone={hudTone}

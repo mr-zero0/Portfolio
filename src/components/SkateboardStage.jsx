@@ -172,6 +172,7 @@ function createShadowTexture() {
 function buildSkateboardModel() {
   const root = new THREE.Group();
   const wheels = [];
+  const ledMats = [];
 
   const grip = createGripTextures();
   const mapleTex = createMapleBottomTexture();
@@ -324,9 +325,9 @@ function buildSkateboardModel() {
     metalness: 0.05,
   });
   const wheelMat = new THREE.MeshStandardMaterial({
-    color: 0xc9c2b4,
-    roughness: 0.48,
-    metalness: 0.05,
+    color: 0x2a2825,
+    roughness: 0.34,
+    metalness: 0.18,
   });
   const bearingMat = new THREE.MeshStandardMaterial({
     color: 0x2a2926,
@@ -415,7 +416,10 @@ function buildSkateboardModel() {
     axle.position.set(0, -0.145, 0);
     truck.add(axle);
 
-    // Wheels (left & right)
+    // Wheels (left & right) with vivid smoked-urethane LED light rings that blaze while scrolling
+    const ledGeo = new THREE.TorusGeometry(0.072, 0.017, 12, 28);
+    const ledRimGeo = new THREE.TorusGeometry(0.106, 0.0085, 8, 28);
+    const ledSpokeGeo = new THREE.BoxGeometry(0.015, 0.098, 0.014);
     [-0.315, 0.315].forEach((wz) => {
       const wGroup = new THREE.Group();
       wGroup.position.set(0, -0.145, wz);
@@ -425,12 +429,43 @@ function buildSkateboardModel() {
       const axNut = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.026, 6), aluMat);
       axNut.rotation.x = Math.PI / 2;
       axNut.position.z = wz > 0 ? 0.066 : -0.066;
-      // Subtle radial spoke mark so spin is unmistakably visible
-      const mark = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.085, 0.008), bushingMat);
-      mark.position.set(0, 0.058, wz > 0 ? 0.062 : -0.062);
-      wGroup.add(wMesh, bearing, axNut, mark);
+
+      // Vivid glowing LED wheel hub material (shared per wheel so pulse is crisp)
+      const ledMat = new THREE.MeshStandardMaterial({
+        color: 0xffd058,
+        emissive: 0xff9f00,
+        emissiveIntensity: 1.05,
+        roughness: 0.15,
+        metalness: 0.08,
+        toneMapped: false,
+      });
+
+      // Outer & inner LED rings + subtle edge rim ring embedded in smoked urethane
+      const ledOuter = new THREE.Mesh(ledGeo, ledMat);
+      ledOuter.position.z = 0.056;
+      ledOuter.userData.isWheelLed = true;
+
+      const ledInner = new THREE.Mesh(ledGeo, ledMat);
+      ledInner.position.z = -0.056;
+      ledInner.userData.isWheelLed = true;
+
+      const ledRim = new THREE.Mesh(ledRimGeo, ledMat);
+      ledRim.position.z = wz > 0 ? 0.044 : -0.044;
+      ledRim.userData.isWheelLed = true;
+
+      // 4 glowing radial spokes so wheel spin bursts alive with light streaks
+      for (let k = 0; k < 2; k++) {
+        const spokeOut = new THREE.Mesh(ledSpokeGeo, ledMat);
+        spokeOut.position.z = wz > 0 ? 0.059 : -0.059;
+        spokeOut.rotation.z = (k * Math.PI) / 2;
+        spokeOut.userData.isWheelLed = true;
+        wGroup.add(spokeOut);
+      }
+
+      wGroup.add(wMesh, bearing, axNut, ledOuter, ledInner, ledRim);
       truck.add(wGroup);
       wheels.push(wGroup);
+      ledMats.push(ledMat);
     });
 
     root.add(truck);
@@ -443,18 +478,16 @@ function buildSkateboardModel() {
   const pivotGroup = new THREE.Group();
   pivotGroup.add(root);
 
-  return { pivotGroup, wheels, textures: [grip.map, grip.bumpMap, mapleTex, plyTex] };
+  return { pivotGroup, wheels, ledMats, textures: [grip.map, grip.bumpMap, mapleTex, plyTex] };
 }
 
 /* ---------------------------------------------------------------------
    MAIN COMPONENT
    --------------------------------------------------------------------- */
-export default function SkateboardStage({ timelineRef, onTrick, onGrabState, ready }) {
+export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
   const canvasRef = useRef(null);
-  const onTrickRef = useRef(onTrick);
   const onGrabRef = useRef(onGrabState);
   const readyRef = useRef(ready);
-  onTrickRef.current = onTrick;
   onGrabRef.current = onGrabState;
   readyRef.current = ready;
 
@@ -513,17 +546,29 @@ export default function SkateboardStage({ timelineRef, onTrick, onGrabState, rea
     const stageGroup = new THREE.Group();
     scene.add(stageGroup);
 
-    const { pivotGroup: board, wheels, textures } = buildSkateboardModel();
+    const { pivotGroup: board, wheels, ledMats, textures } = buildSkateboardModel();
     stageGroup.add(board);
+
+    // Dynamic under-truck PointLights casting warm wheel LED glow onto the road/floor as you scroll
+    const frontWheelLight = new THREE.PointLight(0xffb824, 0.35, 4.6, 2);
+    frontWheelLight.position.set(-0.88, 0.14, 0.15);
+    stageGroup.add(frontWheelLight);
+    const rearWheelLight = new THREE.PointLight(0xffb824, 0.35, 4.6, 2);
+    rearWheelLight.position.set(0.88, 0.14, 0.15);
+    stageGroup.add(rearWheelLight);
 
     // Mirrored reflection board underneath (only visible in glossy dark floor stages!)
     const { pivotGroup: reflectBoard, wheels: reflectWheels, textures: refTex } = buildSkateboardModel();
+    const reflectLedMats = [];
     reflectBoard.traverse((obj) => {
       if (obj.isMesh && obj.material) {
         obj.material = obj.material.clone();
         obj.material.transparent = true;
         obj.material.opacity = 0.16;
         obj.material.depthWrite = false;
+        if (obj.userData.isWheelLed) {
+          reflectLedMats.push(obj.material);
+        }
       }
     });
     const reflectRig = new THREE.Group();
@@ -554,6 +599,7 @@ export default function SkateboardStage({ timelineRef, onTrick, onGrabState, rea
     let smoothScroll = window.scrollY;
     let trickDist = 0;
     let trickIdx = 0;
+    let wheelGlow = 0;
     let activeTrick = null; // { spec, start, dir }
     let pointerX = 0;
     let pointerY = 0;
@@ -564,7 +610,7 @@ export default function SkateboardStage({ timelineRef, onTrick, onGrabState, rea
     let introRide = 0;
     let lastTime = performance.now();
 
-    const triggerTrick = (preferredKey, clientX, clientY) => {
+    const triggerTrick = (preferredKey) => {
       const spec = preferredKey
         ? TRICKS.find((t) => t.key === preferredKey) || TRICKS[0]
         : TRICKS[trickIdx++ % TRICKS.length];
@@ -573,7 +619,6 @@ export default function SkateboardStage({ timelineRef, onTrick, onGrabState, rea
         start: performance.now(),
         dir: Math.random() > 0.5 ? 1 : -1,
       };
-      onTrickRef.current?.(spec.name, clientX ?? width * 0.5, clientY ?? height * 0.72);
     };
 
     // Public grab/trigger API for custom event calls
@@ -891,6 +936,24 @@ export default function SkateboardStage({ timelineRef, onTrick, onGrabState, rea
       // Spin all 4 wheels + reflections
       for (const w of wheels) w.rotation.z = wheelAngle;
       for (const w of reflectWheels) w.rotation.z = wheelAngle;
+
+      // Dynamic LED wheel illumination reacting smoothly to scroll velocity!
+      const speedTarget = clamp(Math.abs(rideVel) * 0.52, 0, 1);
+      const decayRate = speedTarget > wheelGlow ? 12.0 : 2.6;
+      wheelGlow += (speedTarget - wheelGlow) * (1 - Math.exp(-dt * decayRate));
+      const footerDim = 1 - pFooter * 0.62;
+      const pulse = 1 + Math.sin(now * 0.014) * 0.09 * wheelGlow;
+      const ledIntensity = (0.92 + wheelGlow * 3.85) * pulse * footerDim;
+      for (const m of ledMats) {
+        m.emissiveIntensity = ledIntensity;
+        m.color.setHex(wheelGlow > 0.3 ? 0xfff3b5 : 0xffca42);
+      }
+      for (const m of reflectLedMats) {
+        m.emissiveIntensity = ledIntensity * 0.72;
+      }
+      const floorGlow = (0.52 + wheelGlow * 3.1) * pulse * footerDim;
+      frontWheelLight.intensity = floorGlow;
+      rearWheelLight.intensity = floorGlow;
 
       // Subtle warm glow shift in cobblestone finale
       accentFill.intensity = lerp(0.65, 2.2, pWorld);

@@ -4,6 +4,7 @@ import { PROFILE } from '../data/portfolio';
 import { scrambleReveal } from '../utils/scramble';
 import DecryptedText from './reactbits/DecryptedText';
 import Magnet from './reactbits/Magnet';
+import MaskedPhone from './MaskedPhone';
 import {
   Briefcase,
   Check,
@@ -14,7 +15,6 @@ import {
   GmailIcon,
   LinkedInIcon,
   MessageSquare,
-  Phone,
   Plug,
   Rocket,
   Send,
@@ -205,10 +205,7 @@ export default function ContactDrawer({ open, onClose }) {
                 <span>{copied ? 'COPIED' : PROFILE.email}</span>
                 {copied ? <Check size={12} /> : <Copy size={11} />}
               </button>
-              <a href={`tel:${PROFILE.phone}`} className="drawer__alt-pill">
-                <Phone size={12} />
-                <span>{PROFILE.phone}</span>
-              </a>
+              <MaskedPhone phone={PROFILE.phone} tone="light" className="drawer__alt-pill" />
               <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="drawer__alt-pill">
                 <LinkedInIcon size={12} />
                 <span>LinkedIn</span>

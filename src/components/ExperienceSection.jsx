@@ -97,8 +97,8 @@ export default function ExperienceSection({ activeIdx, onSelect }) {
 
           {active.impact?.length > 0 && (
             <div className="exp-card__impacts">
-              {active.impact.map((imp) => (
-                <span key={imp} className="exp-impact-pill">
+              {active.impact.map((imp, i) => (
+                <span key={imp} className="exp-impact-pill" style={{ '--i': i }}>
                   <Sparkles size={11} />
                   {imp}
                 </span>
@@ -108,7 +108,7 @@ export default function ExperienceSection({ activeIdx, onSelect }) {
 
           <ul className="exp-card__bullets">
             {active.bullets.map((b, i) => (
-              <li key={i}>
+              <li key={i} style={{ '--i': i }}>
                 <CheckCircle2 size={14} className="exp-li-ico" />
                 <span>{b}</span>
               </li>
