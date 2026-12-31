@@ -946,13 +946,13 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
       scale = lerp(scale, baseScale * 0.96, pAbout);
       shadowOpacity = lerp(shadowOpacity, 0.12, pAbout);
 
-      // FAQ flyover: cruises playfully across the lower band of the Q&A list
+      // FAQ flyover: cruises cleanly along the lower margin below the Q&A cards
       x = lerp(x, lerp(-1.4, 1.35, pFaqMid), pFaq);
-      y = lerp(y, -1.08 + Math.sin(pFaqMid * Math.PI) * 0.45, pFaq);
+      y = lerp(y, -1.62 + Math.sin(pFaqMid * Math.PI) * 0.16, pFaq);
       rotX = lerp(rotX, 0.12, pFaq);
       rotY = lerp(rotY, -0.38 + pFaqMid * 0.65, pFaq);
       rotZ = lerp(rotZ, lerp(0.12, -0.08, pFaqMid), pFaq);
-      scale = lerp(scale, baseScale * 0.9, pFaq);
+      scale = lerp(scale, baseScale * 0.78, pFaq);
       shadowOpacity = lerp(shadowOpacity, 0.22, pFaq);
 
       // ARTBOARD Figma bounding box: mathematically locked horizontal profile inside .ab-sel-box!
@@ -991,9 +991,9 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
       );
       const qFooter = qTilt.multiply(qUpright);
 
-      x = lerp(x, isMobile ? 0.70 : 3.12, pFooter);
-      y = lerp(y, isMobile ? -1.58 : -0.22, pFooter);
-      scale = lerp(scale, baseScale * (isMobile ? 0.36 : 1.04), pFooter);
+      x = lerp(x, isMobile ? 0.68 : 3.12, pFooter);
+      y = lerp(y, isMobile ? -1.78 : -0.22, pFooter);
+      scale = lerp(scale, baseScale * (isMobile ? 0.30 : 1.04), pFooter);
       shadowOpacity = lerp(shadowOpacity, 0.0, pFooter);
       reflectOpacity = lerp(reflectOpacity, 0.0, pFooter);
 
@@ -1120,8 +1120,8 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
       // Desktop: gallery corridor between the chess a-file & upright leaning skateboard
       // Mobile: open floor strip below the tilted chessboard & beside the leaning skateboard
       tmpCubeFootPos.set(
-        isMobile ? -0.62 : 2.18,
-        isMobile ? -1.62 : -0.45 + cubeHover * 0.8 + cubeHopY * 0.7,
+        isMobile ? -0.60 : 2.18,
+        isMobile ? -1.80 : -0.45 + cubeHover * 0.8 + cubeHopY * 0.7,
         isMobile ? 0.25 : 0.22
       );
       tmpCubeSpinEuler.set(
@@ -1136,7 +1136,7 @@ export default function SkateboardStage({ timelineRef, onGrabState, ready }) {
       // Apply interactive user rotation on top cleanly in world axes
       cubeWorldRig.quaternion.premultiply(userCubeQuat);
       const rideCubeScale = scale;
-      const footCubeScale = baseScale * (isMobile ? 0.56 : 0.86);
+      const footCubeScale = baseScale * (isMobile ? 0.46 : 0.86);
       cubeWorldRig.scale.setScalar(lerp(rideCubeScale, footCubeScale, pFooter));
 
       // Spin all 4 wheels + reflections

@@ -2732,11 +2732,11 @@ a {
 /* Hover zone covering the full 3D chessboard: PLAY renders instantly at opacity:1 while hovered and unmounts on leave */
 .chess-hover-zone {
   position: absolute;
-  left: 4%;
+  left: 16%;
   right: 24%;
-  bottom: 0;
-  height: 55%;
-  z-index: 10;
+  bottom: 52px;
+  height: 48%;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2802,6 +2802,15 @@ a {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  pointer-events: none;
+}
+.footer-inner > * {
+  pointer-events: auto;
+}
+.footer-inner > .footer-cols {
+  pointer-events: none;
+}
+.footer-inner > .footer-cols > .footer-col {
   pointer-events: auto;
 }
 /* When 2D board opens on desktop/laptop, compact contact column slightly to the left so a large 414-504px playable board sits cleanly beside it — ZERO overlap with anything */
@@ -4035,7 +4044,9 @@ a {
   .layer--footer.is-chess-open .footer-layout {
     z-index: 115;
   }
-  .layer--footer.is-chess-open .footer-inner {
+  .layer--footer.is-chess-open .footer-inner,
+.layer--footer.is-chess-open .footer-inner > *,
+.layer--footer.is-chess-open .footer-inner > .footer-cols > .footer-col {
     pointer-events: none;
   }
   .footer-chess-slot {
@@ -4049,9 +4060,9 @@ a {
     pointer-events: auto;
     display: flex;
     justify-content: center;
-    transform: perspective(680px) rotateX(40deg) rotateZ(-3deg) scale(0.84) translateY(-10px);
+    transform: perspective(680px) rotateX(40deg) rotateZ(-3deg) scale(0.76) translateY(-16px);
     transform-origin: center top;
-    margin-top: 12px;
+    margin-top: 6px;
     z-index: 6;
     cursor: pointer;
   }
@@ -4156,6 +4167,38 @@ a {
   .pmodal { padding: 12px; }
   .pmodal__bar { padding: 12px 16px; }
   .pmodal__body { padding: 18px 18px 24px; }
+}
+
+/* Short-height phones (e.g. 360x740, iPhone SE): keep footer copyright, tilted board, cube & skateboard cleanly separated without clipping */
+@media (max-width: 809px) and (max-height: 760px) {
+  .footer-layout {
+    gap: 4px;
+    padding-top: calc(var(--bar-height) + env(safe-area-inset-top) + 2px);
+    padding-bottom: 2px;
+  }
+  .footer-email {
+    font-size: clamp(1.22rem, 6.2vw, 1.65rem);
+    margin: 2px 0 6px;
+  }
+  .footer-cols { gap: 6px; }
+  .footer-social-grid { padding: 6px; gap: 4px; }
+  .footer-pill { height: 26px; padding: 0 8px; font-size: 8.5px; }
+  .sig-mark { margin-top: 2px; width: 78px; padding: 0; }
+  .footer-chess-slot {
+    transform: perspective(680px) rotateX(40deg) rotateZ(-3deg) scale(0.62) translateY(-12px);
+    margin-top: 0;
+  }
+  .footer-bottom {
+    padding: 8px 0 max(10px, env(safe-area-inset-bottom));
+    margin-top: auto;
+  }
+  .footer-chess-slot.is-open {
+    max-height: 76dvh;
+    padding: 8px 12px max(12px, env(safe-area-inset-bottom));
+  }
+  .footer-chess-slot.is-open .chess-card .chess-frame {
+    width: min(90vw, 326px, calc(76dvh - 122px));
+  }
 }
 
 @media (max-width: 520px) {
