@@ -3265,10 +3265,29 @@ a {
 .sig-dot-done {
   opacity: 1;
 }
+.sig-date-text {
+  font-family: 'Reenie Beanie', cursive;
+  font-size: 33px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  user-select: none;
+}
+@keyframes sigDateWrite {
+  from { width: 0px; }
+  to   { width: 196px; }
+}
+.sig-date-rect {
+  width: 0px;
+  animation: sigDateWrite 680ms cubic-bezier(0.32, 0.06, 0.24, 1) forwards;
+}
+.sig-date-rect-done {
+  width: 196px;
+}
 @media (prefers-reduced-motion: reduce) {
   .sig-reveal { animation: none; stroke-dashoffset: 0; }
   .sig-dot    { animation: none; opacity: 1; }
   .sig-nib    { display: none; }
+  .sig-date-rect { animation: none; width: 196px; }
 }
 .footer-bottom {
   border-top: 1px solid var(--color-line);
@@ -3999,7 +4018,7 @@ a {
   .footer-col:first-child { flex-direction: row; flex-wrap: wrap; gap: 3px 10px; align-items: center; }
   .footer-col:first-child .footer-col__hd { width: 100%; margin-bottom: 1px; }
   .footer-social-grid { max-width: 100%; padding: 8px; gap: 5px; }
-  .sig-mark { margin-top: 6px; width: 102px; padding: 2px 0; }
+  .sig-mark { margin-top: 4px; width: 96px; padding: 2px 0; }
   .footer-pill { padding: 5px 9px; font-size: 9px; }
   .chess-hover-zone { display: none; }
   /* Mobile: tilted CSS-3D wood board resting cleanly between ELSEWHERE and cube/skateboard; touch opens a sleek half-screen bottom sheet with CLOSE × */
