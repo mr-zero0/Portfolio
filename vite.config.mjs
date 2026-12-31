@@ -58,7 +58,7 @@ function copyStaticAssetsPlugin() {
         fs.mkdirSync(distAssets, { recursive: true });
         fs.cpSync(srcAssets, distAssets, {
           recursive: true,
-          filter: (src) => !/\.(mp4|mov|webm|mkv|avi)$/i.test(src),
+          filter: (src) => !/\.(mp4|mov|webm|mkv|avi)$/i.test(src) && path.basename(src).toLowerCase() !== 'signature.json',
         });
       }
       // Remove any hashed manifest copy Vite emitted into dist/assets/

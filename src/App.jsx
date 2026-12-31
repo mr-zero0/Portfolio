@@ -32,6 +32,7 @@ import ChessBackdrop from './components/ChessBackdrop';
 import InteractiveChess from './components/InteractiveChess';
 import PosterArt from './components/PosterArt';
 import ContactDrawer from './components/ContactDrawer';
+import SignatureMark from './components/SignatureMark';
 import ProjectModal from './components/ProjectModal';
 import { CompanyLogo, TechLogo } from './components/Logos';
 import Noise from './components/reactbits/Noise';
@@ -1372,6 +1373,8 @@ export default function App() {
                     </Glass>
                   </div>
                 </div>
+
+                <SignatureMark active={footerActive} />
               </div>
 
               {/* Laptop: hidden until mouse hover opens it cleanly to the side; Mobile: tilted 3D board opens half-screen sheet on touch */}

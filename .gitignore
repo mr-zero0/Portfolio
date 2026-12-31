@@ -6,4 +6,5 @@ playwright-report/
 assets/*.mp4
 assets/*.mov
 assets/*.webm
+assets/signature.json
 
