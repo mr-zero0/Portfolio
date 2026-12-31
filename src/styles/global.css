@@ -3200,7 +3200,7 @@ a {
 .sig-mark {
   margin-top: 12px;
   padding: 4px 2px;
-  width: clamp(154px, 12.6vw, 180px);
+  width: clamp(160px, 13.2vw, 186px);
   display: inline-flex;
   align-items: center;
   background: transparent;
@@ -3233,10 +3233,24 @@ a {
   70%  { opacity: 1; transform: scale(1.18); }
   100% { opacity: 1; transform: scale(1); }
 }
+@keyframes sigNibGlide {
+  0%   { offset-distance: 0%;   opacity: 0; }
+  8%   { offset-distance: 8%;   opacity: 1; }
+  90%  { offset-distance: 90%;  opacity: 0.95; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
 .sig-reveal {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation-name: sigStrokeDraw;
+  animation-timing-function: cubic-bezier(0.4, 0.05, 0.28, 1);
+  animation-fill-mode: forwards;
+}
+.sig-nib {
+  opacity: 0;
+  offset-rotate: 0deg;
+  pointer-events: none;
+  animation-name: sigNibGlide;
   animation-timing-function: cubic-bezier(0.4, 0.05, 0.28, 1);
   animation-fill-mode: forwards;
 }
@@ -3254,6 +3268,7 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .sig-reveal { animation: none; stroke-dashoffset: 0; }
   .sig-dot    { animation: none; opacity: 1; }
+  .sig-nib    { display: none; }
 }
 .footer-bottom {
   border-top: 1px solid var(--color-line);

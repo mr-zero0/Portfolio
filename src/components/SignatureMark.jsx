@@ -4,8 +4,8 @@ import {
   SIGNATURE_STROKES,
 } from '../data/signatureData';
 
-/* Real fountain-pen animated SVG signature (pure vector, zero canvas / zero blur).
- * Replays naturally whenever the footer enters view or when clicked/tapped. */
+/* Real flex fountain-pen animated SVG signature (oblique thick/thin contrast + hairlines + subtle nib glint).
+ * Pure inline SVG — zero canvas, zero backdrop-filter, replays on footer entry or click/tap. */
 export default function SignatureMark({ active }) {
   const uid = useId().replace(/:/g, '');
   const [playKey, setPlayKey] = useState(0);
@@ -46,9 +46,10 @@ export default function SignatureMark({ active }) {
             x2="236"
             y2="190"
           >
-            <stop offset="0%" stopColor="#fffdf8" />
-            <stop offset="58%" stopColor="#efeae0" />
-            <stop offset="100%" stopColor="#e8c776" />
+            <stop offset="0%" stopColor="#fffef9" />
+            <stop offset="48%" stopColor="#f2ebdd" />
+            <stop offset="78%" stopColor="#e8cf95" />
+            <stop offset="100%" stopColor="#ffca4d" />
           </linearGradient>
 
           {SIGNATURE_STROKES.map((s, i) =>
@@ -97,12 +98,26 @@ export default function SignatureMark({ active }) {
               }
             />
           ) : (
-            <path
-              key={i}
-              d={s.ribbon}
-              fill={`url(#${gradId})`}
-              mask={`url(#${uid}-m-${i})`}
-            />
+            <g key={i}>
+              <path
+                d={s.ribbon}
+                fill={`url(#${gradId})`}
+                mask={`url(#${uid}-m-${i})`}
+              />
+              {active && (
+                <g
+                  className="sig-nib"
+                  style={{
+                    offsetPath: `path('${s.d}')`,
+                    animationDuration: `${s.dur}ms`,
+                    animationDelay: `${s.start}ms`,
+                  }}
+                >
+                  <circle cx="0" cy="0" r="6.5" fill="rgba(255, 202, 77, 0.28)" />
+                  <circle cx="0" cy="0" r="2.2" fill="#fffaf0" />
+                </g>
+              )}
+            </g>
           )
         )}
       </svg>
