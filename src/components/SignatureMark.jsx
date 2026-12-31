@@ -41,10 +41,10 @@ export default function SignatureMark({ active }) {
           <linearGradient
             id={gradId}
             gradientUnits="userSpaceOnUse"
-            x1="12"
-            y1="20"
-            x2="292"
-            y2="180"
+            x1="10"
+            y1="24"
+            x2="236"
+            y2="190"
           >
             <stop offset="0%" stopColor="#fffdf8" />
             <stop offset="58%" stopColor="#efeae0" />

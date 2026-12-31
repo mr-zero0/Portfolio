@@ -2832,8 +2832,8 @@ a {
   gap: 7px;
 }
 .layer--footer.is-chess-open .sig-mark {
-  margin-top: 14px;
-  width: 146px;
+  margin-top: 12px;
+  width: 138px;
 }
 .footer-chess-slot {
   position: absolute;
@@ -3198,9 +3198,9 @@ a {
 .footer-pill--acc:hover { background: var(--color-accent); color: var(--color-ink); }
 /* Real fountain-pen handwritten signature — transparent SVG ink, replays on footer entry or click */
 .sig-mark {
-  margin-top: 16px;
+  margin-top: 12px;
   padding: 4px 2px;
-  width: clamp(168px, 13.8vw, 198px);
+  width: clamp(154px, 12.6vw, 180px);
   display: inline-flex;
   align-items: center;
   background: transparent;
@@ -3984,7 +3984,7 @@ a {
   .footer-col:first-child { flex-direction: row; flex-wrap: wrap; gap: 3px 10px; align-items: center; }
   .footer-col:first-child .footer-col__hd { width: 100%; margin-bottom: 1px; }
   .footer-social-grid { max-width: 100%; padding: 8px; gap: 5px; }
-  .sig-mark { margin-top: 8px; width: 120px; padding: 2px 0; }
+  .sig-mark { margin-top: 6px; width: 102px; padding: 2px 0; }
   .footer-pill { padding: 5px 9px; font-size: 9px; }
   .chess-hover-zone { display: none; }
   /* Mobile: tilted CSS-3D wood board resting cleanly between ELSEWHERE and cube/skateboard; touch opens a sleek half-screen bottom sheet with CLOSE × */
