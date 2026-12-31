@@ -1,7 +1,7 @@
 {
   "name": "Mohd Aman · Forward Deployed Engineer",
   "short_name": "Mohd Aman",
-  "description": "Interactive portfolio of Mohd Aman — GenAI and agentic AI for enterprise banking.",
+  "description": "Interactive portfolio of Mohd Aman — GenAI, RAG, and agentic AI workflows from discovery to production.",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#1b1a18",
