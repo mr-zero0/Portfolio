@@ -267,33 +267,126 @@ a {
   overflow: hidden;
   padding: 2px 8px;
 }
+.intro-loader__word-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 18px;
+  overflow: hidden;
+}
 .intro-loader__word {
   font-family: 'Instrument Serif', Georgia, serif;
   font-weight: 400;
-  font-size: clamp(3.6rem, 12.6vw, 11.2rem);
-  letter-spacing: -0.02em;
-  line-height: 0.92;
+  font-size: clamp(3.3rem, 12.2vw, 10.8rem);
+  letter-spacing: 0.14em;
+  line-height: 0.94;
   color: var(--color-paper);
   white-space: nowrap;
-  text-shadow: 0 8px 46px rgba(0, 0, 0, 0.78), 0 0 42px rgba(255, 186, 25, 0.14);
-  animation: baselineRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  text-shadow: 0 8px 42px rgba(0, 0, 0, 0.72);
+  transform-origin: center center;
 }
-.intro-loader__word-italic {
+.intro-ch {
+  display: inline-block;
+  min-width: 0.34em;
+  text-align: center;
+  transition: opacity 0.22s ease, transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.intro-ch-space {
+  display: inline-block;
+  width: 0.24em;
+}
+.intro-ch[data-state="noise"] {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 0.62em;
+  color: rgba(255, 198, 72, 0.56);
+  text-shadow: 0 0 18px rgba(255, 186, 25, 0.25);
+  min-width: 0.66em;
+}
+.intro-ch[data-state="primed"] {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 0.74em;
+  color: rgba(255, 224, 150, 0.94);
+  text-shadow: 0 0 22px rgba(255, 186, 25, 0.62);
+  min-width: 0.66em;
+}
+.intro-ch[data-state="locked"] {
+  animation: introCharLock 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.intro-ch--first[data-state="locked"] {
+  color: #f6f4ee;
+  text-shadow: 0 10px 44px rgba(0, 0, 0, 0.78);
+}
+.intro-ch--italic[data-state="locked"] {
   font-style: italic;
-  background: linear-gradient(110deg, #fffdf6 12%, #ffe6a2 48%, #ffba19 72%, #fff8e2 92%);
-  background-size: 220% 100%;
+  background: linear-gradient(125deg, #fff6db 0%, #f5c653 55%, #ffba19 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  padding-right: 0.06em;
-  animation: wordmarkShimmer 5.6s ease-in-out infinite;
+  padding-right: 0.04em;
+}
+@keyframes introCharLock {
+  0%   { opacity: 0.35; transform: translate3d(0, 18px, 0) scale(0.84); filter: brightness(2.1); }
+  55%  { opacity: 1;    transform: translate3d(0, -3px, 0) scale(1.04); filter: brightness(1.35); }
+  100% { opacity: 1;    transform: translate3d(0, 0, 0) scale(1);       filter: brightness(1); }
+}
+.intro-word-beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -28%;
+  width: 24%;
+  pointer-events: none;
+  opacity: 0;
+  transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 224, 148, 0.28) 48%, rgba(255, 255, 240, 0.5) 52%, transparent 100%);
+}
+.intro-word-beam.is-sweep {
+  animation: introBeamSweep 0.92s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+@keyframes introBeamSweep {
+  0%   { left: -26%; opacity: 0; }
+  18%  { opacity: 0.95; }
+  82%  { opacity: 0.85; }
+  100% { left: 112%; opacity: 0; }
+}
+.intro-loader__flourish {
+  display: block;
+  width: clamp(140px, 24vw, 290px);
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 202, 72, 0.88) 50%, transparent 100%);
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+}
+.intro-loader__flourish.is-on {
+  transform: scaleX(1);
+  opacity: 1;
 }
 .intro-loader__sub {
   font: 400 11.5px/1.3 var(--font-mono);
   letter-spacing: 0.14em;
   color: rgba(237, 236, 231, 0.78);
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
+  min-height: 1.4em;
   animation: baselineRise 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+@media (max-width: 809px) {
+  .intro-ch[data-state="locked"] { animation-name: introCharLockMob; }
+  .intro-loader__word { font-size: clamp(2.45rem, 11.4vw, 4.4rem); }
+  .intro-loader__word-stage { padding: 8px 6px; }
+  .intro-ch[data-state="noise"],
+  .intro-ch[data-state="primed"] { text-shadow: none; }
+}
+@keyframes introCharLockMob {
+  0%   { opacity: 0.35; transform: translate3d(0, 14px, 0) scale(0.88); }
+  100% { opacity: 1;    transform: translate3d(0, 0, 0) scale(1); }
 }
 .intro-loader--hold .intro-loader__sub {
   color: var(--color-accent);

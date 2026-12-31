@@ -2,17 +2,34 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PROFILE } from '../data/portfolio';
 import IntroNoiseField from './IntroNoiseField';
 
-/* Cinematic Three-Acts Preloader inspired by geoffreyheckmann.com/en:
-   - ACT I  (0.00s -> 2.20s): Swirling chaos storm of gossamer orbital threads & ember spatter
-   - ACT II (2.20s -> 4.55s): Bottom-up noise-staggered accretion assembling into sculptural gyroid
-   - HOLD   (4.55s -> 5.70s): Resolved form crystallizes at 100%, amber glow & lamp strike trigger
-   - LIFT   (5.70s -> 6.65s): Seamless upward curtain wipe + storm dispersion straight into live Hero */
+/* Kinetic Glyph Scramble -> Sculptural Slot-Lock -> Molten Specular Sweep Preloader.
+   Synced 1:1 to the Three-Acts WebGL gyroid assembly (zero per-frame React churn):
+   - ACT I  (0.00s -> 2.20s): Name is concealed inside drifting signal-noise glyphs
+   - ACT II (2.20s -> 4.55s): Letters crystallize one by one (tracking tightens, rise + lock glint)
+   - HOLD   (4.55s -> 5.70s): Full specular light sweep + hairline rule bloom as gyroid holds 100%
+   - LIFT   (5.70s -> 6.65s): Curtain lifts while the resolved wordmark drifts upward into Hero */
+
+const NOISE_GLYPHS = '01+×/\\#*=—·ABCDEFGHJKLMNPRSTUVWXYZ';
+const WORD_FIRST = PROFILE.wordmark.split(' ')[0] || 'Mohd';
+const WORD_LAST = PROFILE.wordmark.split(' ').slice(1).join(' ') || 'Aman';
+const FULL_CHARS = [...WORD_FIRST, ' ', ...WORD_LAST];
+const NON_SPACE_INDICES = FULL_CHARS.map((ch, i) => (ch === ' ' ? -1 : i)).filter((i) => i >= 0);
+
+function randomGlyph(seed) {
+  const idx = Math.abs(Math.floor(seed)) % NOISE_GLYPHS.length;
+  return NOISE_GLYPHS[idx];
+}
+
 export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
   const [phase, setPhase] = useState('noise'); // noise -> form -> hold -> lift -> done
   const [pct, setPct] = useState(0);
   const doneRef = useRef(false);
   const skippedRef = useRef(false);
   const fieldRef = useRef({ act: 0, fade: 1, lift: 0 });
+  const charRefs = useRef([]);
+  const subRef = useRef(null);
+  const wordWrapRef = useRef(null);
+  const lockedRef = useRef(FULL_CHARS.map(() => false));
 
   const finishNow = useCallback(() => {
     if (doneRef.current) return;
@@ -31,14 +48,23 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
       return undefined;
     }
 
-    // Clamped dt accumulator guarantees slow cold-load frames / shader compiles
-    // never swallow the intro on fresh refresh, while still finishing reliably.
     let elapsedMs = 0;
     let lastNow = 0;
+    let lastScrambleBucket = -1;
+    let lastSubText = '';
+
     const noiseEnd = 2200;
     const totalHoldStart = 4550;
     const liftStart = 5700;
     const finishAt = 6650;
+
+    // Seed initial character spans with noise glyphs so frame 0 NEVER flashes the plain name
+    FULL_CHARS.forEach((ch, i) => {
+      const el = charRefs.current[i];
+      if (!el || ch === ' ') return;
+      el.textContent = randomGlyph(i * 7 + 3);
+      el.dataset.state = 'noise';
+    });
 
     let raf = 0;
     let curPhase = 'noise';
@@ -56,14 +82,83 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
       }
       const ms = elapsedMs;
 
-      // Smooth ease-in-out progress synced to the 3 acts (00 -> 45 -> 99 -> 100%)
+      // Smooth ease-in-out progress synced to the 3 acts (00 -> 100%)
       const pCount = Math.min(1, ms / totalHoldStart);
       const easedPct = pCount < 0.5
         ? 2 * pCount * pCount
         : 1 - Math.pow(-2 * pCount + 2, 2) / 2;
       setPct(Math.round(easedPct * 100));
 
-      // Drive the WebGL Three-Acts shader directly via ref (60fps, zero React churn!)
+      // Update tracking / wordmark choreography smoothly via CSS var (zero React layout churn)
+      if (wordWrapRef.current) {
+        const formU = Math.max(0, Math.min(1, (ms - 1900) / 2350));
+        const eForm = 1 - Math.pow(1 - formU, 3);
+        const trackEm = (0.14 - eForm * 0.16).toFixed(4); // 0.14em airy noise -> -0.02em tight serif
+        const liftShift = ms >= liftStart
+          ? -((ms - liftStart) / (finishAt - liftStart)) * 28
+          : 0;
+        const scale = ms >= liftStart
+          ? 1 + ((ms - liftStart) / (finishAt - liftStart)) * 0.045
+          : 0.96 + eForm * 0.04;
+        wordWrapRef.current.style.letterSpacing = `${trackEm}em`;
+        wordWrapRef.current.style.transform = `translate3d(0, ${liftShift.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+      }
+
+      // Per-character kinetic scramble & staggered lock-in
+      const bucket = Math.floor(ms / 62); // ~16Hz crisp ticker scramble, calm & readable
+      const totalChars = NON_SPACE_INDICES.length;
+      const shouldStepGlyphs = bucket !== lastScrambleBucket;
+      if (shouldStepGlyphs) lastScrambleBucket = bucket;
+
+      NON_SPACE_INDICES.forEach((charIdx, orderIdx) => {
+        const el = charRefs.current[charIdx];
+        if (!el) return;
+        const ch = FULL_CHARS[charIdx];
+        // Spread locks smoothly from 2050ms -> 4180ms with gentle wave ordering
+        const lockAt = 2050 + (orderIdx / Math.max(1, totalChars - 1)) * 2130;
+
+        if (ms < lockAt) {
+          if (shouldStepGlyphs) {
+            // Brief soft drift phase in Act I, waking up just before lock
+            const preFade = Math.max(0, Math.min(1, (ms - 80) / 420));
+            const approaching = ms > lockAt - 360;
+            el.textContent = randomGlyph(bucket * 17 + charIdx * 31 + charIdx * charIdx * 7 + orderIdx * 11);
+            el.dataset.state = approaching ? 'primed' : 'noise';
+            const waveY = Math.sin(ms * 0.0042 + orderIdx * 0.9) * (approaching ? 6 : 10);
+            el.style.opacity = approaching ? '0.92' : String((0.28 + 0.34 * preFade).toFixed(2));
+            el.style.transform = `translate3d(0, ${waveY.toFixed(1)}px, 0)`;
+          }
+        } else if (!lockedRef.current[charIdx]) {
+          lockedRef.current[charIdx] = true;
+          el.textContent = ch;
+          el.dataset.state = 'locked';
+          el.style.opacity = '1';
+          el.style.transform = 'translate3d(0, 0, 0)';
+        }
+      });
+
+      // Subtle subtitle scramble-to-copy sync (no plain jump)
+      if (subRef.current && shouldStepGlyphs) {
+        const targetSub =
+          ms < noiseEnd
+            ? 'Turning ambiguity into signal.'
+            : ms < totalHoldStart
+            ? 'Structuring systems & architecture.'
+            : 'Engineered for production.';
+        const subStart = ms < noiseEnd ? 0 : ms < totalHoldStart ? noiseEnd : totalHoldStart;
+        const subU = Math.max(0, Math.min(1, (ms - subStart) / 680));
+        const revealCount = Math.floor(subU * targetSub.length);
+        const built = targetSub
+          .split('')
+          .map((c, i) => (c === ' ' || i < revealCount ? c : randomGlyph(bucket * 19 + i * 29 + i * i * 3)))
+          .join('');
+        if (built !== lastSubText) {
+          lastSubText = built;
+          subRef.current.textContent = built;
+        }
+      }
+
+      // Drive the WebGL Three-Acts shader directly via ref (60fps)
       if (ms < noiseEnd) {
         const u = ms / noiseEnd;
         fieldRef.current.act = u * 0.14;
@@ -71,7 +166,6 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
         fieldRef.current.lift = 0;
       } else if (ms < totalHoldStart) {
         const u = (ms - noiseEnd) / (totalHoldStart - noiseEnd);
-        // Smoothstep into assembled sculptural gyroid
         const e = u * u * (3 - 2 * u);
         fieldRef.current.act = 0.14 + e * 0.86;
         fieldRef.current.fade = 1;
@@ -117,7 +211,6 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
 
     raf = requestAnimationFrame(tick);
 
-    // Hard safety net (only fires if rAF completely stalls for 26s)
     const safety = window.setTimeout(() => {
       if (!doneRef.current) {
         doneRef.current = true;
@@ -137,12 +230,14 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
   if (phase === 'done') return null;
 
   const padded = String(pct).padStart(2, '0');
-  const actMeta =
+  const actLabel =
     phase === 'noise'
-      ? { label: 'ACT I · NOISE', line: 'Turning ambiguity into signal.' }
+      ? 'ACT I · NOISE'
       : phase === 'form'
-      ? { label: 'ACT II · FORM', line: 'Structuring systems & architecture.' }
-      : { label: 'ACT III · READY', line: 'Engineered for production.' };
+      ? 'ACT II · FORM'
+      : 'ACT III · READY';
+
+  const firstLen = WORD_FIRST.length;
 
   return (
     <div className={`intro-loader intro-loader--${phase}`}>
@@ -159,16 +254,45 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
       </div>
 
       <div className="intro-loader__center" aria-hidden="true">
-        <span className="intro-loader__act">{actMeta.label}</span>
+        <span className="intro-loader__act">{actLabel}</span>
+
+        <div className="intro-loader__word-stage">
+          <div
+            ref={wordWrapRef}
+            className={`intro-loader__word ${phase === 'hold' || phase === 'lift' ? 'is-resolved' : ''}`}
+            aria-label={PROFILE.wordmark}
+          >
+            {FULL_CHARS.map((ch, i) => {
+              if (ch === ' ') {
+                return <span key={i} className="intro-ch-space">&nbsp;</span>;
+              }
+              const isLast = i > firstLen;
+              return (
+                <span
+                  key={i}
+                  ref={(el) => { charRefs.current[i] = el; }}
+                  className={`intro-ch ${isLast ? 'intro-ch--italic' : 'intro-ch--first'}`}
+                  data-state="noise"
+                >
+                  {randomGlyph(i * 7 + 3)}
+                </span>
+              );
+            })}
+          </div>
+          {/* Optical amber scan-sweep crossing the wordmark once resolved */}
+          {(phase === 'form' || phase === 'hold') && (
+            <span className={`intro-word-beam ${phase === 'hold' ? 'is-sweep' : ''}`} aria-hidden="true" />
+          )}
+        </div>
+
+        <span className={`intro-loader__flourish ${phase === 'hold' || phase === 'lift' ? 'is-on' : ''}`} />
+
         <div className="intro-loader__mask">
-          <div className="intro-loader__word">
-            <span>{PROFILE.wordmark.split(' ')[0]}</span>{' '}
-            <em className="intro-loader__word-italic">{PROFILE.wordmark.split(' ').slice(1).join(' ')}</em>
+          <div ref={subRef} className="intro-loader__sub">
+            Turning ambiguity into signal.
           </div>
         </div>
-        <div className="intro-loader__mask">
-          <div className="intro-loader__sub">{actMeta.line}</div>
-        </div>
+
         <div className="intro-loader__act-rail">
           <span className={phase === 'noise' ? 'is-on' : ''} />
           <span className={phase === 'form' ? 'is-on' : ''} />
