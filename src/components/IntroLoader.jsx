@@ -89,9 +89,9 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
         : 1 - Math.pow(-2 * pCount + 2, 2) / 2;
       setPct(Math.round(easedPct * 100));
 
-      // Update tracking / wordmark choreography smoothly via CSS var (zero React layout churn)
+      // Update tracking / wordmark choreography smoothly (synced to faster text lock-in)
       if (wordWrapRef.current) {
-        const formU = Math.max(0, Math.min(1, (ms - 1900) / 2350));
+        const formU = Math.max(0, Math.min(1, (ms - 1050) / 1650));
         const eForm = 1 - Math.pow(1 - formU, 3);
         const trackEm = (0.12 - eForm * 0.12).toFixed(4); // 0.12em airy noise -> 0em natural cursive flow
         const liftShift = ms >= liftStart
@@ -104,8 +104,8 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
         wordWrapRef.current.style.transform = `translate3d(0, ${liftShift.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
       }
 
-      // Per-character kinetic scramble & staggered lock-in
-      const bucket = Math.floor(ms / 62); // ~16Hz crisp ticker scramble, calm & readable
+      // Per-character kinetic scramble & faster staggered lock-in (resolves ~1.5s sooner!)
+      const bucket = Math.floor(ms / 45); // ~22Hz snappy ticker scramble
       const totalChars = NON_SPACE_INDICES.length;
       const shouldStepGlyphs = bucket !== lastScrambleBucket;
       if (shouldStepGlyphs) lastScrambleBucket = bucket;
@@ -114,8 +114,8 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
         const el = charRefs.current[charIdx];
         if (!el) return;
         const ch = FULL_CHARS[charIdx];
-        // Spread locks smoothly from 2050ms -> 4180ms with gentle wave ordering
-        const lockAt = 2050 + (orderIdx / Math.max(1, totalChars - 1)) * 2130;
+        // Spread locks crisply from 1150ms -> 2650ms so full cursive name settles early
+        const lockAt = 1150 + (orderIdx / Math.max(1, totalChars - 1)) * 1500;
 
         if (ms < lockAt) {
           if (shouldStepGlyphs) {
@@ -146,7 +146,7 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
             ? 'Structuring systems & architecture.'
             : 'Engineered for production.';
         const subStart = ms < noiseEnd ? 0 : ms < totalHoldStart ? noiseEnd : totalHoldStart;
-        const subU = Math.max(0, Math.min(1, (ms - subStart) / 680));
+        const subU = Math.max(0, Math.min(1, (ms - subStart) / 440));
         const revealCount = Math.floor(subU * targetSub.length);
         const built = targetSub
           .split('')
