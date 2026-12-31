@@ -37,9 +37,15 @@ export default function ContactDrawer({ open, onClose }) {
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState('idle');
   const panelRef = useRef(null);
+  const copyTimerRef = useRef(0);
+
+  useEffect(() => () => window.clearTimeout(copyTimerRef.current), []);
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open) {
+      setStatus('idle');
+      return undefined;
+    }
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
     };
@@ -60,7 +66,8 @@ export default function ContactDrawer({ open, onClose }) {
     try {
       await navigator.clipboard.writeText(PROFILE.email);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 1800);
     } catch {
       setCopied(false);
     }

@@ -97,7 +97,7 @@ export default function ProjectModal({ item, onClose, onPrev, onNext, positionLa
             <div className="pmodal__title-row">
               {item.companyLogo && <CompanyLogo id={item.companyLogo} size={32} />}
               <h2 className="pmodal__title">
-                <DecryptedText text={item.title} animateOn="view" speed={32} maxIterations={5} />
+                <DecryptedText key={item.id} text={item.title} animateOn="view" speed={32} maxIterations={5} />
               </h2>
             </div>
 

@@ -8,7 +8,7 @@ export const SECTIONS = [
   { id: 'hero',       len: 980  },
   { id: 'punch',      len: 980  }, // "40% faster workflows."
   { id: 'experience', len: 2950 }, // Full Experience timeline w/ company logos
-  { id: 'work',       len: 4320 }, // 6 Projects × 720px (carousel)
+  { id: 'work',       len: 4320 }, // 9 Projects × 480px (carousel)
   { id: 'stack',      len: 2150 }, // Paper (#edece7) diagonal wipe + Core Skills logos
   { id: 'about',      len: 1650 }, // Education (IIIT Una logo) + Certs (AWS) + Summary
   { id: 'faq',        len: 1800 }, // 6 Q&As with skateboard flyover

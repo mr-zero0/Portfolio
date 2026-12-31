@@ -3937,6 +3937,9 @@ a {
   .layer--footer.is-chess-open .footer-layout {
     z-index: 115;
   }
+  .layer--footer.is-chess-open .footer-inner {
+    pointer-events: none;
+  }
   .footer-chess-slot {
     position: relative;
     top: auto;

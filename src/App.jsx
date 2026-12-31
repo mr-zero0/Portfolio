@@ -609,7 +609,7 @@ export default function App() {
             <div className="stage-bg__vignette" />
           </div>
 
-          {!isSmallScreen && (
+          {!isNarrowChess && (
             <div className="grain-layer" aria-hidden="true">
               <Noise
                 opacity={0.042}

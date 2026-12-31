@@ -286,7 +286,7 @@ export default function InteractiveChess({ onClose }) {
     setStatusNote(`24. ${w1.san} — find Black’s refutation`);
   };
 
-  const showBranches = moveKeys[0] === 'c3-g3' && moveKeys.length <= 2;
+  const showBranches = solvedStory || (moveKeys[0] === 'c3-g3' && moveKeys.length <= 2);
 
   return (
     <div className={`chess-card ${wrongFlash ? 'is-wrong' : ''} ${solvedStory ? 'has-story' : ''}`}>

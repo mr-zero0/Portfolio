@@ -132,7 +132,7 @@ export const EXPERIENCE = [
   },
 ];
 
-/* Curated Flagship Projects (8 total: 2 Enterprise AI case studies + 5 verified live GitHub apps + EdgeCDN).
+/* Curated Flagship Projects (9 total: 2 Enterprise AI case studies + 6 verified live GitHub apps + EdgeCDN).
    Every liveUrl below was verified HTTP 200 directly against the live deployment. */
 export const WORK_FILTERS = [
   { id: 'all',        label: 'All' },
@@ -537,7 +537,7 @@ export const FAQ = [
   {
     num: '05',
     q: 'What do you build outside of work?',
-    a: 'Five live-deployed web apps plus systems experiments: SpaceLoom (3D NASA-grounded space explorer), TarkaLens (WebGL2 philosophy & logic studio), ArChess (kinetic WebSocket 3D chess), Hidden Queen Chess (FastAPI + Stockfish 19), Cricketle (daily cricket rank game), and EdgeCDN (Go Origin–Mid–Edge CDN).',
+    a: 'Six live-deployed web apps plus systems experiments: SpaceLoom (3D NASA-grounded space explorer), TarkaLens (WebGL2 philosophy & logic studio), ArChess (kinetic WebSocket 3D chess), Hidden Queen Chess (FastAPI + Stockfish 19), Cricketle (daily cricket rank game), Auction Desk (3D cricket mega auction & T20 sim), and EdgeCDN (Go Origin–Mid–Edge CDN).',
   },
   {
     num: '06',
