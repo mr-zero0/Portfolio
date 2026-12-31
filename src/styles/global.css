@@ -272,50 +272,54 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 18px;
+  padding: 18px 34px;
   overflow: hidden;
 }
 .intro-loader__word {
-  font-family: 'Instrument Serif', Georgia, serif;
+  font-family: 'Allura', 'Instrument Serif', cursive;
   font-weight: 400;
-  font-size: clamp(3.3rem, 12.2vw, 10.8rem);
-  letter-spacing: 0.14em;
-  line-height: 0.94;
+  font-size: clamp(3.6rem, 13.6vw, 12.2rem);
+  letter-spacing: 0.12em;
+  line-height: 1.04;
   color: var(--color-paper);
   white-space: nowrap;
   display: inline-flex;
   align-items: baseline;
   justify-content: center;
+  padding: 6px 14px 10px 10px;
   text-shadow: 0 8px 42px rgba(0, 0, 0, 0.72);
   transform-origin: center center;
 }
 .intro-ch {
   display: inline-block;
-  min-width: 0.34em;
+  min-width: 0;
   text-align: center;
   transition: opacity 0.22s ease, transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .intro-ch-space {
   display: inline-block;
-  width: 0.24em;
+  width: 0.32em;
 }
 .intro-ch[data-state="noise"] {
   font-family: var(--font-mono);
   font-style: normal;
-  font-size: 0.62em;
+  font-size: 0.54em;
   color: rgba(255, 198, 72, 0.56);
   text-shadow: 0 0 18px rgba(255, 186, 25, 0.25);
-  min-width: 0.66em;
+  min-width: 0.62em;
 }
 .intro-ch[data-state="primed"] {
   font-family: var(--font-mono);
   font-style: normal;
-  font-size: 0.74em;
+  font-size: 0.64em;
   color: rgba(255, 224, 150, 0.94);
   text-shadow: 0 0 22px rgba(255, 186, 25, 0.62);
-  min-width: 0.66em;
+  min-width: 0.62em;
 }
 .intro-ch[data-state="locked"] {
+  font-family: 'Allura', 'Instrument Serif', cursive;
+  font-style: normal;
+  padding: 0 0.03em 0 0.01em;
   animation: introCharLock 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .intro-ch--first[data-state="locked"] {
@@ -323,12 +327,12 @@ a {
   text-shadow: 0 10px 44px rgba(0, 0, 0, 0.78);
 }
 .intro-ch--italic[data-state="locked"] {
-  font-style: italic;
+  font-style: normal;
+  padding: 0 0.06em 0.04em 0.02em;
   background: linear-gradient(125deg, #fff6db 0%, #f5c653 55%, #ffba19 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  padding-right: 0.04em;
 }
 @keyframes introCharLock {
   0%   { opacity: 0.35; transform: translate3d(0, 18px, 0) scale(0.84); filter: brightness(2.1); }
@@ -379,8 +383,8 @@ a {
 }
 @media (max-width: 809px) {
   .intro-ch[data-state="locked"] { animation-name: introCharLockMob; }
-  .intro-loader__word { font-size: clamp(2.45rem, 11.4vw, 4.4rem); }
-  .intro-loader__word-stage { padding: 8px 6px; }
+  .intro-loader__word { font-size: clamp(2.85rem, 13.2vw, 4.8rem); padding: 4px 10px 8px 6px; }
+  .intro-loader__word-stage { padding: 12px 10px; }
   .intro-ch[data-state="noise"],
   .intro-ch[data-state="primed"] { text-shadow: none; }
 }

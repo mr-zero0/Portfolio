@@ -93,7 +93,7 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
       if (wordWrapRef.current) {
         const formU = Math.max(0, Math.min(1, (ms - 1900) / 2350));
         const eForm = 1 - Math.pow(1 - formU, 3);
-        const trackEm = (0.14 - eForm * 0.16).toFixed(4); // 0.14em airy noise -> -0.02em tight serif
+        const trackEm = (0.12 - eForm * 0.12).toFixed(4); // 0.12em airy noise -> 0em natural cursive flow
         const liftShift = ms >= liftStart
           ? -((ms - liftStart) / (finishAt - liftStart)) * 28
           : 0;
