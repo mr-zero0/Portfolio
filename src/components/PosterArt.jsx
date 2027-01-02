@@ -1,9 +1,16 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
-/* Bespoke crisp SVG editorial posters for each WORK item.
-   Zero external/copied photography — 100% original graphic systems. */
+/* Real WebP live-app screenshots when available, with bespoke SVG editorial posters
+   as both fallback (on error) and primary art for enterprise/systems case studies. */
 export default function PosterArt({ item, compact = false }) {
   const [c0, c1, c2] = item.palette;
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [item.id]);
+
+  const showImg = Boolean(item.previewImg && !imgFailed);
 
   const renderGraphic = () => {
     switch (item.diagram) {
@@ -424,8 +431,23 @@ export default function PosterArt({ item, compact = false }) {
   };
 
   return (
-    <div className={`poster-art ${compact ? 'poster-art--compact' : ''}`}>
-      {renderGraphic()}
+    <div className={`poster-art ${compact ? 'poster-art--compact' : ''} ${showImg ? 'poster-art--photo' : ''}`}>
+      {showImg ? (
+        <>
+          <img
+            src={item.previewImg}
+            alt={`${item.title} live preview`}
+            className="poster-img"
+            loading={compact ? 'eager' : 'lazy'}
+            decoding="async"
+            draggable={false}
+            onError={() => setImgFailed(true)}
+          />
+          <div className="poster-art__img-scrim" aria-hidden="true" />
+        </>
+      ) : (
+        renderGraphic()
+      )}
       {!compact && (
         <div className="poster-art__hud">
           <div className="poster-art__top">

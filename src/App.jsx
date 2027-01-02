@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Glass, GlassThemeProvider } from 'open-glass-ui';
 import {
   EDUCATION,
@@ -27,14 +27,15 @@ import HeroDeskLamp from './components/HeroDeskLamp';
 import MaskedPhone from './components/MaskedPhone';
 import ExperienceSection, { FLAT_EXPERIENCE } from './components/ExperienceSection';
 import SkateboardStage from './components/SkateboardStage';
-import CobblestoneWorld from './components/CobblestoneWorld';
-import ChessBackdrop from './components/ChessBackdrop';
-import InteractiveChess from './components/InteractiveChess';
 import PosterArt from './components/PosterArt';
-import ContactDrawer from './components/ContactDrawer';
 import SignatureMark from './components/SignatureMark';
-import ProjectModal from './components/ProjectModal';
 import { CompanyLogo, TechLogo } from './components/Logos';
+
+const CobblestoneWorld = lazy(() => import('./components/CobblestoneWorld'));
+const ChessBackdrop = lazy(() => import('./components/ChessBackdrop'));
+const InteractiveChess = lazy(() => import('./components/InteractiveChess'));
+const ContactDrawer = lazy(() => import('./components/ContactDrawer'));
+const ProjectModal = lazy(() => import('./components/ProjectModal'));
 import Noise from './components/reactbits/Noise';
 import ImageTrail from './components/reactbits/ImageTrail';
 import ClickSpark from './components/reactbits/ClickSpark';
@@ -88,7 +89,7 @@ function makeTrailImages() {
 const ARTBOARD_FRAMES = [
   { num: '01', label: 'Start',      target: 'hero',       accent: 'dark',  tag: 'INTRO',     icon: User },
   { num: '02', label: 'Experience', target: 'experience', accent: 'wall',  tag: '3 ORGS',    icon: Briefcase },
-  { num: '03', label: 'Projects',   target: 'work',       accent: 'quote', tag: '7 BUILDS',  icon: Code2 },
+  { num: '03', label: 'Projects',   target: 'work',       accent: 'quote', tag: '9 BUILDS',  icon: Code2 },
   { num: '04', label: 'Skills',     target: 'stack',      accent: 'paper', tag: 'AGENTIC',   icon: Layers },
   { num: '05', label: 'Education',  target: 'about',      accent: 'dark',  tag: 'IIIT UNA',  icon: GraduationCap },
   { num: '06', label: 'FAQ',        target: 'faq',        accent: 'faq',   tag: '06 ITEMS',  icon: HelpCircle },
@@ -103,6 +104,7 @@ export default function App() {
   const [rideReady, setRideReady] = useState(false);
   const [heroShock, setHeroShock] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerMounted, setDrawerMounted] = useState(false);
   const [selectedWork, setSelectedWork] = useState(null);
   const [activeId, setActiveId] = useState('hero');
   const [activeExpIdx, setActiveExpIdx] = useState(0);
@@ -153,6 +155,10 @@ export default function App() {
   );
   const filteredWorkRef = useRef(filteredWork);
   filteredWorkRef.current = filteredWork;
+
+  useEffect(() => {
+    if (drawerOpen) setDrawerMounted(true);
+  }, [drawerOpen]);
 
   useEffect(() => {
     const onResize = () => {
@@ -637,11 +643,11 @@ export default function App() {
                     <CompanyLogo id="hcl" size={14} />
                     <span>·</span>
                     <CompanyLogo id="db" size={13} />
-                    <span>AI &amp; BANKING</span>
+                    <span>GENAI &amp; AGENTS</span>
                   </span>
                 </div>
                 <p className="hero-sub hero-stagger hero-stagger--2">
-                  <span className="hero-greet">Hi, I’m Aman —</span> I build GenAI and agentic AI workflows for enterprise banking.{' '}<br />
+                  <span className="hero-greet">Hi, I’m Aman —</span> I build GenAI and agentic AI workflows for enterprise teams.{' '}<br />
                   Scroll down and the board rides through my résumé.
                 </p>
                 <div className="hero-stagger hero-stagger--3">
@@ -722,7 +728,7 @@ export default function App() {
                 </Glass>
                 <Glass as="div" role="listitem" tone="dark" material="frosted" look={{ blur: 1.15, opacity: 0.56, rim: 1.25 }} className="punch-stat" style={{ '--i': 3 }}>
                   <span className="punch-stat__val">6–7</span>
-                  <span className="punch-stat__lbl">Banking teams</span>
+                  <span className="punch-stat__lbl">Enterprise teams</span>
                   <span className="punch-stat__note">7–8 Python tool connectors</span>
                 </Glass>
                 <Glass
@@ -1243,7 +1249,11 @@ export default function App() {
 
           {/* 09 CONTACT — Golden-Hour Cobblestone World Finale */}
           <section ref={contactLayerRef} className="layer layer--contact" style={{ opacity: 0, visibility: 'hidden' }}>
-            <CobblestoneWorld active={worldActive} />
+            {worldActive && (
+              <Suspense fallback={null}>
+                <CobblestoneWorld active={worldActive} />
+              </Suspense>
+            )}
             <div className="world-scrim" aria-hidden="true" />
             <Glass
               as="div"
@@ -1284,7 +1294,11 @@ export default function App() {
             </div>
 
             {/* Desktop real WebGL 3D Staunton board — disappears instantly when 2D board opens */}
-            {!isNarrowChess && <ChessBackdrop active={footerActive} dimmed={chessOpen} />}
+            {!isNarrowChess && footerActive && (
+              <Suspense fallback={null}>
+                <ChessBackdrop active={footerActive} dimmed={chessOpen} />
+              </Suspense>
+            )}
             <div className="footer-chess-scrim" aria-hidden="true" />
 
             {/* Desktop hover zone covering full 3D chessboard: PLAY mounts ONLY while cursor is over the board and unmounts immediately on leave */}
@@ -1383,7 +1397,11 @@ export default function App() {
                 onClick={() => { if (isNarrowChess && !chessOpen) setChessOpen(true); }}
               >
                 {chessOpen && isNarrowChess && <span className="chess-sheet-handle" aria-hidden="true" />}
-                <InteractiveChess onClose={chessOpen ? closeChess : null} />
+                {(footerActive || chessOpen) && (
+                  <Suspense fallback={null}>
+                    <InteractiveChess onClose={chessOpen ? closeChess : null} />
+                  </Suspense>
+                )}
               </div>
             </div>
 
@@ -1403,14 +1421,22 @@ export default function App() {
           />
         </main>
 
-        <ContactDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
-        <ProjectModal
-          item={selectedWork}
-          onClose={() => setSelectedWork(null)}
-          onPrev={filteredWork.length > 1 ? openModalPrev : null}
-          onNext={filteredWork.length > 1 ? openModalNext : null}
-          positionLabel={modalIdx >= 0 ? `${modalIdx + 1}/${filteredWork.length}` : null}
-        />
+        {drawerMounted && (
+          <Suspense fallback={null}>
+            <ContactDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+          </Suspense>
+        )}
+        {selectedWork && (
+          <Suspense fallback={null}>
+            <ProjectModal
+              item={selectedWork}
+              onClose={() => setSelectedWork(null)}
+              onPrev={filteredWork.length > 1 ? openModalPrev : null}
+              onNext={filteredWork.length > 1 ? openModalNext : null}
+              positionLabel={modalIdx >= 0 ? `${modalIdx + 1}/${filteredWork.length}` : null}
+            />
+          </Suspense>
+        )}
       </div>
     </ClickSpark>
   );

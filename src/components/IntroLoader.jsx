@@ -35,6 +35,11 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
     if (doneRef.current) return;
     doneRef.current = true;
     skippedRef.current = true;
+    try {
+      window.sessionStorage.setItem('aman_intro_seen', '1');
+    } catch {
+      /* ignore restricted storage */
+    }
     onStrike?.();
     onStartRide?.();
     setPhase('done');
@@ -43,7 +48,15 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
 
   useEffect(() => {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || window.scrollY > 24) {
+    let seenThisSession = false;
+    let forceReplay = false;
+    try {
+      forceReplay = new URLSearchParams(window.location.search).get('intro') === '1';
+      seenThisSession = !forceReplay && window.sessionStorage.getItem('aman_intro_seen') === '1';
+    } catch {
+      seenThisSession = false;
+    }
+    if (reduced || seenThisSession || window.scrollY > 24) {
       finishNow();
       return undefined;
     }
@@ -201,6 +214,7 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
         }
       } else {
         doneRef.current = true;
+        try { window.sessionStorage.setItem('aman_intro_seen', '1'); } catch { /* ignore */ }
         setPhase('done');
         onComplete?.();
         return;
@@ -214,6 +228,7 @@ export default function IntroLoader({ onComplete, onStartRide, onStrike }) {
     const safety = window.setTimeout(() => {
       if (!doneRef.current) {
         doneRef.current = true;
+        try { window.sessionStorage.setItem('aman_intro_seen', '1'); } catch { /* ignore */ }
         setPhase('done');
         onStrike?.();
         onStartRide?.();

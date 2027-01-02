@@ -54,11 +54,19 @@ function copyStaticAssetsPlugin() {
     closeBundle() {
       const distDir = path.resolve(process.cwd(), 'dist');
       const distAssets = path.join(distDir, 'assets');
+      // Keep originals locally but skip shipping unused/duplicate files into dist/assets/
+      const skipNames = new Set([
+        'signature.json',
+        'avatar.png',
+        'avatar-cutout.png',
+        'favicon-32.png',
+        'apple-touch-icon.png',
+      ]);
       if (fs.existsSync(srcAssets)) {
         fs.mkdirSync(distAssets, { recursive: true });
         fs.cpSync(srcAssets, distAssets, {
           recursive: true,
-          filter: (src) => !/\.(mp4|mov|webm|mkv|avi)$/i.test(src) && path.basename(src).toLowerCase() !== 'signature.json',
+          filter: (src) => !/\.(mp4|mov|webm|mkv|avi)$/i.test(src) && !skipNames.has(path.basename(src).toLowerCase()),
         });
       }
       // Remove any hashed manifest copy Vite emitted into dist/assets/
@@ -95,5 +103,19 @@ export default defineConfig({
   preview: {
     port: 8765,
     strictPort: true,
+  },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'three-vendor', test: /node_modules[\\/]three[\\/]/ },
+            { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: 'motion-vendor', test: /node_modules[\\/](motion|framer-motion|motion-dom|motion-utils|gsap)[\\/]/ },
+            { name: 'ui-vendor', test: /node_modules[\\/](open-glass-ui|lucide-react|simple-icons)[\\/]/ },
+          ],
+        },
+      },
+    },
   },
 });

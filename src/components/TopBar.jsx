@@ -137,7 +137,7 @@ export default function TopBar({ lightMode, isFooter, visible, activeId, onJump,
 
               <div className="tb-col tb-col--mid1">
                 <div className="tb-meta tb-dim">
-                  <Code2 size={11} className="tb-ico" /> GENAI &amp; AGENTIC AI · ENTERPRISE BANKING
+                  <Code2 size={11} className="tb-ico" /> GENAI &amp; AGENTIC AI · FORWARD DEPLOYED
                 </div>
                 <nav className="tb-nav" aria-label="Primary">
                   {NAV_ITEMS.map((item) => {

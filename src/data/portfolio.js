@@ -4,7 +4,7 @@
    ===================================================================== */
 
 export const AVATAR = './assets/avatar.png';
-export const AVATAR_CUTOUT = './assets/avatar-cutout.png';
+export const AVATAR_CUTOUT = './assets/avatar-cutout.webp';
 export const AVATAR_FALLBACK = 'https://avatars.githubusercontent.com/u/31819454?s=400&v=4';
 export const RESUME_URL = './assets/Mohd_Aman_AI_FDE_Resume.pdf';
 
@@ -236,6 +236,7 @@ export const WORK = [
     url: 'spaceloom.pages.dev',
     github: 'https://github.com/mr-zero0/SpaceLoom',
     liveUrl: 'https://spaceloom.pages.dev',
+    previewImg: './assets/projects/spaceloom.webp',
     problem:
       'Most space apps show abstract textbook diagrams — learners rarely experience what Earth, planets, and stars actually look like from Mars, Voyager 1, or an exoplanet.',
     howItWorks: [
@@ -272,6 +273,7 @@ export const WORK = [
     url: 'tarkalens.vercel.app',
     github: 'https://github.com/mr-zero0/TarkaStage',
     liveUrl: 'https://tarkalens.vercel.app',
+    previewImg: './assets/projects/tarkalens.webp',
     problem:
       'Philosophy and logic are often buried in dense jargon, locking curious readers out of Greek, Indian, Chinese, African, and modern ideas.',
     howItWorks: [
@@ -308,6 +310,7 @@ export const WORK = [
     url: 'archess-zeta.vercel.app',
     github: 'https://github.com/mr-zero0/ArChess',
     liveUrl: 'https://archess-zeta.vercel.app',
+    previewImg: './assets/projects/archess.webp',
     problem:
       'Traditional turn-based chess removes physical skill — what happens if pieces keep momentum, rebound off cushions, and collide in an authoritative multiplayer arena?',
     howItWorks: [
@@ -344,6 +347,7 @@ export const WORK = [
     url: 'hidden-queen-chess.vercel.app',
     github: 'https://github.com/mr-zero0/HiddenQueenChess',
     liveUrl: 'https://hidden-queen-chess.vercel.app',
+    previewImg: './assets/projects/hidden-queen.webp',
     problem:
       'Chess engines solve open-information positions — introducing a secret pawn that is actually a Queen creates bluffing, ambush tactics, and zero-leak check rules.',
     howItWorks: [
@@ -380,6 +384,7 @@ export const WORK = [
     url: 'playcricketle.vercel.app',
     github: 'https://github.com/mr-zero0/Cricketle',
     liveUrl: 'https://playcricketle.vercel.app/',
+    previewImg: './assets/projects/cricketle.webp',
     problem:
       'Wordle-style guessing is fun, but cricket fans deserve a skill-based similarity ranking puzzle with verified daily leaderboards instead of random luck.',
     howItWorks: [
@@ -416,6 +421,7 @@ export const WORK = [
     url: 'ipl-auction-desk.vercel.app',
     github: 'https://github.com/mr-zero0/ipl-auction-desk',
     liveUrl: 'https://ipl-auction-desk.vercel.app',
+    previewImg: './assets/projects/auction-desk.webp',
     problem:
       'Cricket auction fans rarely get to sit inside a real 3D bidding hall, manage franchise purses fairly against logical AI rivals, and then test that exact squad across a full 74-match T20 season.',
     howItWorks: [
@@ -537,7 +543,7 @@ export const FAQ = [
   {
     num: '05',
     q: 'What do you build outside of work?',
-    a: 'Six live-deployed web apps plus systems experiments: SpaceLoom (3D NASA-grounded space explorer), TarkaLens (WebGL2 philosophy & logic studio), ArChess (kinetic WebSocket 3D chess), Hidden Queen Chess (FastAPI + Stockfish 19), Cricketle (daily cricket rank game), Auction Desk (3D cricket mega auction & T20 sim), and EdgeCDN (Go Origin–Mid–Edge CDN).',
+    a: 'Six live-deployed web apps — SpaceLoom (3D NASA-grounded space explorer), TarkaLens (WebGL2 philosophy & logic studio), ArChess (kinetic WebSocket 3D chess), Hidden Queen Chess (FastAPI + Stockfish 19), Cricketle (daily cricket rank game), and Auction Desk (3D cricket mega auction & T20 sim) — plus EdgeCDN, a Go Origin–Mid–Edge systems experiment.',
   },
   {
     num: '06',

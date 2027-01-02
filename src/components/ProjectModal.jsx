@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Glass } from 'open-glass-ui';
 import PosterArt from './PosterArt';
 import { CompanyLogo, TechLogo } from './Logos';
+import { useDialogFocusTrap } from '../utils/useDialogFocusTrap';
 import DecryptedText from './reactbits/DecryptedText';
 import Magnet from './reactbits/Magnet';
 import {
@@ -18,6 +19,11 @@ import {
 } from './Icons';
 
 export default function ProjectModal({ item, onClose, onPrev, onNext, positionLabel }) {
+  const cardRef = useRef(null);
+  const closeBtnRef = useRef(null);
+
+  useDialogFocusTrap(Boolean(item), cardRef, { initialFocusRef: closeBtnRef });
+
   useEffect(() => {
     if (!item) return undefined;
     const onKey = (e) => {
@@ -47,6 +53,7 @@ export default function ProjectModal({ item, onClose, onPrev, onNext, positionLa
           shadow: 1.5,
         }}
         className="pmodal__card"
+        ref={cardRef}
       >
         <div className="pmodal__bar">
           <span className="mono-dim pmodal__bar-meta">
@@ -65,7 +72,7 @@ export default function ProjectModal({ item, onClose, onPrev, onNext, positionLa
                 </button>
               </div>
             )}
-            <button type="button" className="drawer__close glass-btn-dark" onClick={onClose}>
+            <button ref={closeBtnRef} type="button" className="drawer__close glass-btn-dark" onClick={onClose}>
               <X size={13} />
               <span>CLOSE</span>
             </button>

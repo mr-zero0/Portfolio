@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Glass } from 'open-glass-ui';
 import { PROFILE } from '../data/portfolio';
 import { scrambleReveal } from '../utils/scramble';
+import { useDialogFocusTrap } from '../utils/useDialogFocusTrap';
 import DecryptedText from './reactbits/DecryptedText';
 import Magnet from './reactbits/Magnet';
 import MaskedPhone from './MaskedPhone';
@@ -34,16 +35,22 @@ export default function ContactDrawer({ open, onClose }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState(''); // honeypot
   const [copied, setCopied] = useState(false);
-  const [status, setStatus] = useState('idle');
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | fallback | error
+  const [statusNote, setStatusNote] = useState('');
   const panelRef = useRef(null);
+  const closeBtnRef = useRef(null);
   const copyTimerRef = useRef(0);
+
+  useDialogFocusTrap(open, panelRef, { initialFocusRef: closeBtnRef });
 
   useEffect(() => () => window.clearTimeout(copyTimerRef.current), []);
 
   useEffect(() => {
     if (!open) {
       setStatus('idle');
+      setStatusNote('');
       return undefined;
     }
     const onKey = (e) => {
@@ -73,12 +80,46 @@ export default function ContactDrawer({ open, onClose }) {
     }
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const openMailtoFallback = () => {
     const subj = encodeURIComponent(`[Portfolio] ${topic} — ${name || 'Inquiry'}`);
     const body = encodeURIComponent(`From: ${name}\nEmail: ${email}\nTopic: ${topic}\n\n${message}`);
-    setStatus('sent');
+    setStatus('fallback');
+    setStatusNote(`Opening your mail app prefilled to ${PROFILE.email} — or copy the address below.`);
     window.location.href = `mailto:${PROFILE.email}?subject=${subj}&body=${body}`;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (status === 'sending') return;
+    setStatus('sending');
+    setStatusNote('');
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, topic, message, website }),
+      });
+      let data = null;
+      try { data = await res.json(); } catch { data = null; }
+      if (res.ok && data?.ok) {
+        setStatus('sent');
+        setStatusNote('Message sent — thanks for reaching out. I’ll reply directly.');
+        setName('');
+        setEmail('');
+        setMessage('');
+        setWebsite('');
+        return;
+      }
+      if (res.status === 400 && data?.error) {
+        setStatus('error');
+        setStatusNote(data.error);
+        return;
+      }
+      // 501 (not configured yet / local static server) or upstream error -> graceful mailto fallback
+      openMailtoFallback();
+    } catch {
+      openMailtoFallback();
+    }
   };
 
   return (
@@ -106,7 +147,7 @@ export default function ContactDrawer({ open, onClose }) {
         <div ref={panelRef} className="drawer__inner">
           <div className="drawer__top">
             <span className="mono-ink" data-scramble>(07) START A CONVERSATION</span>
-            <button type="button" className="drawer__close glass-btn-light" onClick={onClose}>
+            <button ref={closeBtnRef} type="button" className="drawer__close glass-btn-light" onClick={onClose}>
               <X size={13} />
               <span>CLOSE</span>
             </button>
@@ -126,10 +167,20 @@ export default function ContactDrawer({ open, onClose }) {
             )}
           </h2>
           <p className="drawer__note">
-            Tell me about your team, problem, or role. Submitting opens your mail app prefilled to {PROFILE.email}, or copy the address directly below.
+            Tell me about your team, problem, or role. Messages go directly to {PROFILE.email} — or copy the address below anytime.
           </p>
 
           <form className="drawer__form" onSubmit={handleSubmit}>
+            <input
+              type="text"
+              name="website"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="drawer__hp"
+            />
             <div className="drawer__field">
               <label className="drawer__label">
                 <span className="acc">01</span> TOPIC
@@ -197,11 +248,28 @@ export default function ContactDrawer({ open, onClose }) {
             </div>
 
             <Magnet padding={36} magnetStrength={4} wrapperClassName="drawer__submit-wrap">
-              <button type="submit" className="btn-accent drawer__submit">
+              <button type="submit" className="btn-accent drawer__submit" disabled={status === 'sending'}>
                 <Send size={13} />
-                <span>{status === 'sent' ? 'OPENING MAIL APP…' : 'SEND MESSAGE →'}</span>
+                <span>
+                  {status === 'sending'
+                    ? 'SENDING…'
+                    : status === 'sent'
+                    ? 'MESSAGE SENT ✓'
+                    : status === 'fallback'
+                    ? 'OPENING MAIL APP…'
+                    : 'SEND MESSAGE →'}
+                </span>
               </button>
             </Magnet>
+
+            {statusNote && (
+              <div
+                className={`drawer__status drawer__status--${status}`}
+                role={status === 'error' ? 'alert' : 'status'}
+              >
+                {statusNote}
+              </div>
+            )}
           </form>
 
           <div className="drawer__alt">
